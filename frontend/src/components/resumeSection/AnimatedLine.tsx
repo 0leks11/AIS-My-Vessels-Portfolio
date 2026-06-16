@@ -13,7 +13,8 @@ const AnimatedLine: React.FC<AnimatedLineProps> = ({ className = "" }) => {
   const lineRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!lineRef.current || hasAnimated) return;
+    const lineElement = lineRef.current;
+    if (!lineElement || hasAnimated) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -25,10 +26,10 @@ const AnimatedLine: React.FC<AnimatedLineProps> = ({ className = "" }) => {
       { threshold: 0.1 }
     );
 
-    observer.observe(lineRef.current);
+    observer.observe(lineElement);
 
     return () => {
-      if (lineRef.current) observer.unobserve(lineRef.current);
+      observer.unobserve(lineElement);
     };
   }, [hasAnimated]);
 

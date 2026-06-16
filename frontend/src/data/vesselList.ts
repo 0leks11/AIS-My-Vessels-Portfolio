@@ -1,6 +1,5 @@
 // src/data/vesselList.ts
 import VesselMilady from "../components/img/GalerySectionVessels/VesselMilady";
-import VesselAntares from "../components/img/GalerySectionVessels/VesselEmma";
 import VesselHector from "../components/img/GalerySectionVessels/VesselHector";
 import VesselPatroklos from "../components/img/GalerySectionVessels/VesselPatroklos";
 import VesselOrpheus from "../components/img/GalerySectionVessels/VesselOrpheus";

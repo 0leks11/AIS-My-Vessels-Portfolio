@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, Component } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import ProfileAvatarL from "./components/aboutSection/ProfileAvatarL";
 import AboutSection from "./components/aboutSection/AboutSection";
 import ResumeSection from "./components/resumeSection/ResumeSection";
@@ -10,8 +10,7 @@ import { WebSocketProvider } from "./context/WebSocketContext";
 import WavingGrid from "./components/aboutSection/WavingGrid";
 
 const App: React.FC = () => {
-  const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
-  const toggleChat = () => setIsChatOpen(!isChatOpen);
+  const [isChatOpen] = useState<boolean>(false);
   const footerRef = useRef<HTMLDivElement | null>(null);
 
   const [windowSize, setWindowSize] = useState<{

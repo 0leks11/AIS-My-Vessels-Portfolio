@@ -5,38 +5,6 @@ import { ArrowRightIcon } from "@heroicons/react/24/outline";
 import { ArrowUpRightIcon } from "@heroicons/react/24/outline";
 import AnimatedLine from "./AnimatedLine";
 
-const experiences = [
-  {
-    title: [
-      "Frontend Developer WebSolo",
-      "Kyiv (Remote)",
-      "November 2023 – April 2024",
-    ],
-    description: [
-      "Developed and maintained responsive, dynamic user interfaces using JavaScript, TypeScript, React, and Tailwind CSS, focusing on modular and clean code.",
-      "Collaborated on building new front-end features that enhanced user engagement and improved usability.",
-      "Ensured cross-browser compatibility and performance optimization for web applications, leveraging Tailwind CSS for efficient styling and responsiveness.",
-      "Utilized Git for version control, effectively collaborating with team members and managing code updates.",
-      "Conducted code reviews and testing to ensure high-quality deliverables aligned with project requirements.",
-    ],
-  },
-
-  {
-    title: [
-      "Full-Stack Developer (Freelance)",
-      "UpWork, Remote",
-      "July 2024 – Present",
-    ],
-    description: [
-      "Developed and deployed a personal web application that functions as a dynamic portfolio, built with JavaScript, TypeScript, React, and Tailwind CSS, showcasing interactive elements and responsive design.",
-      "Integrated a custom ChatBot using OpenAI API, with backend logic written in Python and Django, and managed a PostgreSQL database for storing query-response pairs.",
-      "Designed RESTful APIs in Django, enabling smooth interaction between the chatbot front-end and backend database.",
-      "Worked with clients on Upwork to develop and enhance various web applications, incorporating JavaScript, React, TypeScript, Django, and PostgreSQL to deliver scalable and high-performing solutions.",
-      "Ensured data integrity and security in backend applications, implementing best practices in API management and database interactions.",
-    ],
-  },
-];
-
 const ResumeSection: React.FC = () => {
   return (
     <section className="resume-section-wrapper min-w-xs max-w-5xl mx-auto p-8 bg-black ">
