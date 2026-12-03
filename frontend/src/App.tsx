@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import ProfileAvatarL from "./components/aboutSection/ProfileAvatarL";
 import AboutSection from "./components/aboutSection/AboutSection";
+import FeaturedProjectsSection from "./components/featuredSection/FeaturedProjectsSection";
 import ResumeSection from "./components/resumeSection/ResumeSection";
 import RepositorySection from "./components/repositorySection/RepositorySection";
 import GallerySection from "./components/gallerySection/GallerySection";
@@ -45,6 +46,7 @@ const App: React.FC = () => {
         <div className="h-[20px] sm:h-[10px] lg:h-[30px] transition-all duration-500" />
         <div className="container mx-auto px-2 sm:px-4 space-y-6">
           <AboutSection />
+          <FeaturedProjectsSection />
           <ResumeSection />
           <GallerySection />
           <RepositorySection />

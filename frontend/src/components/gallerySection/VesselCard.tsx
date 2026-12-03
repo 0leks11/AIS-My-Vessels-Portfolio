@@ -119,16 +119,23 @@ const VesselCard: React.FC<VesselCardProps> = ({
                     Service History
                   </p>
                   {vessel.serviceHistory && vessel.serviceHistory.length > 0 ? (
-                    <ul className="space-y-1">
+                    <ul className="space-y-1.5">
                       {vessel.serviceHistory.map((item, idx) => (
                         <li key={idx} className="text-slate-200">
-                          <span className="text-sky-300 font-mono">
-                            {item.from} – {item.to}
-                          </span>
-                          {item.rank ? ` · ${item.rank}` : ""}
-                          {item.ports && item.ports.length > 0
-                            ? ` (${item.ports.join(" → ")})`
-                            : ""}
+                          <div>
+                            <span className="text-sky-300 font-mono">
+                              {item.from} – {item.to}
+                            </span>
+                            {item.rank ? ` · ${item.rank}` : ""}
+                            {item.ports && item.ports.length > 0
+                              ? ` (${item.ports.join(" → ")})`
+                              : ""}
+                          </div>
+                          {item.notes && (
+                            <p className="text-[11px] text-gray-400 mt-0.5 leading-snug">
+                              {item.notes}
+                            </p>
+                          )}
                         </li>
                       ))}
                     </ul>
@@ -164,6 +171,10 @@ const VesselCard: React.FC<VesselCardProps> = ({
               <p className="text-rose-300/90">{vessel.statusNote}</p>
             )}
           </div>
+        ) : vessel.statusNote ? (
+          <p className="px-2 py-1 rounded bg-neutral-950 border border-zinc-800 text-[11px] text-gray-300 leading-snug">
+            {vessel.statusNote}
+          </p>
         ) : null}
 
         <div className="flex justify-between">

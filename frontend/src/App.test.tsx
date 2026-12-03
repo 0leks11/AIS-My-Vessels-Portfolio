@@ -59,8 +59,13 @@ test("renders portfolio owner heading and key sections", async () => {
   const headings = await screen.findAllByText(/Oleksii Kozyrev/i);
   expect(headings.length).toBeGreaterThanOrEqual(1);
   expect(
-    screen.getByText(/Junior Embedded & Electro-Mechanical Engineer/i)
+    screen.getByText(/Mechatronics & Embedded Systems Engineer/i)
   ).toBeInTheDocument();
+  expect(
+    screen.getByText(/Featured Hardware & Systems/i)
+  ).toBeInTheDocument();
+  expect(screen.getAllByText(/ANTARES/i).length).toBeGreaterThanOrEqual(1);
+  expect(screen.queryByText(/^EMMA$/)).not.toBeInTheDocument();
   expect(screen.getByText(/Interactive 3D Fleet Globe/i)).toBeInTheDocument();
   expect(screen.getByText(/Public Guestbook/i)).toBeInTheDocument();
   await waitFor(() => expect((global as any).fetch).toHaveBeenCalled());

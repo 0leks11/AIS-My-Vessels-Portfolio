@@ -11,18 +11,16 @@ const AboutText: React.FC<AboutTextProps> = ({ className }) => {
       className={`text-base md:text-lg xl:text-xl font-thin leading-relaxed text-slate-50 ${className || ""}`}
     >
       <p className="mb-3">
-        I am an engineer combining hands-on mechanics, electrical wiring, and
-        embedded software. After nearly a decade maintaining marine propulsion,
-        hydraulics, winches, and power generation systems at sea, I now focus on
-        Junior Embedded &amp; Electro-Mechanical prototyping: ESP32 microcontrollers,
-        custom Rust and Linux firmware, motors, relays, sensors, and light PCB/bench soldering.
+        I build reliable systems where software meets physical hardware. My
+        background spans commercial ship engine rooms (periodic marine contracts
+        across 11 vessels, 2015–2024), shore-based fleet CANbus/OEM diagnostics
+        and warehouse standardization, production TypeScript/React interfaces,
+        and hands-on prototyping in Rust, Embedded Linux, and ESP32.
       </p>
       <p>
-        I am especially excited to collaborate with artists, kinetic studios,
-        exhibitions, and galleries that build complex physical installations with
-        moving mechanisms, winches, and responsive electronics. Outside the
-        workshop, I enjoy traveling, instrumental music, learning from
-        different cultures, and caring for animals.
+        I am focused on joining creative-technology R&amp;D labs, art-engineering
+        studios, or robotics teams building kinetic mechanisms, light &amp;
+        optical installations, and responsive physical objects.
       </p>
     </div>
   );

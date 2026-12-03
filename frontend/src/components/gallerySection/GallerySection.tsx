@@ -22,15 +22,18 @@ const GallerySection: React.FC = () => {
   };
 
   return (
-    <section className="gallery-section min-w-[320px] max-w-5xl mx-auto p-6 md:p-8 bg-black text-white">
+    <section
+      id="vessels-globe"
+      className="gallery-section min-w-[320px] max-w-5xl mx-auto p-6 md:p-8 bg-black text-white"
+    >
       <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
         <div>
           <h2 className="text-2xl sm:text-3xl font-bold text-white">
-            Vessels I&apos;ve Worked On — Live AIS &amp; Tracks
+            Vessels I&apos;ve Served On — Live AIS &amp; Tracks
           </h2>
           <p className="text-sm text-gray-400 mt-1">
-            Click any vessel block below to rotate the 3D globe to its position
-            and recent track.
+            11 commercial ships from my 2015–2024 marine contracts. Click any
+            vessel block to spin the 3D globe to its live position and track.
           </p>
         </div>
         <div className="flex items-center gap-3">

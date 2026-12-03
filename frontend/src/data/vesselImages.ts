@@ -1,6 +1,6 @@
 import React from "react";
 import VesselMilady from "../components/img/GalerySectionVessels/VesselMilady";
-import VesselEmma from "../components/img/GalerySectionVessels/VesselEmma";
+import VesselAntares from "../components/img/GalerySectionVessels/VesselAntares";
 import VesselHector from "../components/img/GalerySectionVessels/VesselHector";
 import VesselPatroklos from "../components/img/GalerySectionVessels/VesselPatroklos";
 import VesselOrpheus from "../components/img/GalerySectionVessels/VesselOrpheus";
@@ -13,7 +13,7 @@ import VesselgslVioletta from "../components/img/GalerySectionVessels/VesselgslV
 
 export const VESSEL_IMAGES_BY_MMSI: Record<string, React.FC> = {
   "255802490": VesselMilady,
-  "211482350": VesselEmma,
+  "667022000": VesselAntares,
   "636015034": VesselHector,
   "636018051": VesselPatroklos,
   "636017782": VesselOrpheus,

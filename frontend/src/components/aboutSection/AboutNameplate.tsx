@@ -12,13 +12,13 @@ const AboutNameplate: React.FC<AboutNameplateProps> = ({ className }) => {
         Oleksii Kozyrev
       </p>
       <p className="text-xl sm:text-2xl font-light italic text-gray-300 font-custom">
-        Junior Embedded &amp; Electro-Mechanical Engineer
+        Mechatronics &amp; Embedded Systems Engineer
       </p>
       <p className="text-sm sm:text-base font-light text-gray-400 mt-1">
-        ESP32 · Rust · Embedded Linux · Motors, Mechanisms &amp; Kinetic Systems
+        Rust · Embedded Linux · ESP32 · Sensors &amp; Interactive Hardware
       </p>
       <p className="text-lg sm:text-xl font-light italic text-gray-400 font-custom mt-1">
-        Tbilisi, Georgia
+        Tbilisi, Georgia · EU Temporary Protection
       </p>
     </div>
   );

@@ -18,40 +18,50 @@ const EXPERIENCES: ExperienceBlock[] = [
   {
     from: "2024",
     to: "Present",
-    role: "Junior Embedded & Hardware Engineer",
-    org: "Custom Firmware & Prototypes",
+    role: "Embedded & Hardware Prototyping",
+    org: "Rust, Linux & ESP32",
     href: "https://github.com/0leks11/mini-assistant",
     summary:
-      "Replaced vendor firmware on a Yandex Station Mini (ARM32 Amlogic SoC) with a custom Linux + Rust daemon managing ALSA audio, ToF gesture radar, RGB LED matrix, and real-time voice/control pipelines. Built ESP32 hardware controllers with SSR and relay switching for 230V AC motors and heaters, coastal RTL-SDR AIS receivers on Raspberry Pi, and Fusion 360 3D-printed brackets.",
+      "Replaced vendor userspace software on a Yandex Station Mini 1 (ARM32 Amlogic A113X) with an open-source Rust daemon managing 8-ch ALSA PDM audio, Rustpotter wake word, Gemini Live / OpenAI Realtime WebSockets, ST VL53L0X ToF gesture radar, SN3236 RGB LED matrix, and Home Assistant (210+ unit tests). Integrated ESPHome 3.3V/5V UART climate control (Midea AC), NFC POS tooling, Fusion 360 3D-printed brackets, and Phase 1 230V AC SSR/interlock architecture for esp32-dryer-controller.",
     skills: [
-      "ESP32",
       "Rust & Linux",
-      "Motors & Relays",
-      "Soldering & CAD",
+      "ESP32 & UART",
+      "ToF & RGB Matrix",
+      "3D Print & Specs",
     ],
   },
   {
-    from: "2022",
-    to: "2025",
-    role: "Electro-Mechanical & Field Diagnostics",
-    org: "Fleet Service & Telemetry",
-    href: "https://github.com/0leks11",
+    from: "Jun 2025",
+    to: "Jun 2026",
+    role: "Technical Parts & Inventory Standardization",
+    org: "Georent · Tbilisi",
+    href: "https://www.linkedin.com/in/oleksii-kozyrev",
     summary:
-      "Executed electrical, sensor, and control-system troubleshooting across a 600+ unit industrial and rental fleet (generators, scissor lifts, and boom platforms). Worked with CANbus diagnostics, ECM/ECU telemetry, OEM control-unit flashing and calibration, hydraulic/wiring repair, and spare-parts engineering.",
-    skills: ["CANbus & ECU", "Generators", "Hydraulics", "Telemetry"],
+      "Supported parts identification, CANbus/OEM fault diagnostics, and service workflows across a 600+ unit rental fleet (JLG/Sinoboom lifts and diesel generators), including manufacturer-guided Sinoboom control-unit flashing/calibration and telematics. Earlier (Jun–Oct 2025) standardized three shipping-container spare-parts warehouses, matching OEM references with 1C accounting records across 500+ active items.",
+    skills: ["CANbus & OEM", "Sinoboom Flash", "OEM BOM / 1C", "Generators"],
   },
   {
-    from: "2014",
-    to: "2024",
-    role: "Marine Engineer (STCW III/1)",
-    org: "Commercial Fleet (11 Vessels)",
-    href: "/engineering-resume.html",
+    from: "Feb 2023",
+    to: "Oct 2025",
+    role: "Frontend / TypeScript Engineer",
+    org: "Evercity & Scalo · Remote",
+    href: "https://github.com/0leks11",
     summary:
-      "Engine officer across bulk carriers and container ships up to 82,000 DWT. Operated and overhauled 750–2,500 kW diesel generators, deck machinery, hydraulic winches, boilers, separators, starting-air compressors (30–35 bar), and automated engine-room control panels.",
+      "Built production React & TypeScript interfaces for climate-compliance dashboards (Evercity, Feb–Oct 2023) and Swiss healthcare survey workflows (Scalo, Dec 2023–Oct 2025): Module Federation micro-frontends, WebSockets, OpenTelemetry tracing, and automated Jest/Cypress/Pact testing — foundation for hardware control UIs and live telemetry.",
+    skills: ["React & TS", "WebSockets", "OpenTelemetry", "Testing & CI/CD"],
+  },
+  {
+    from: "Jun 2015",
+    to: "Jun 2024",
+    role: "Marine Engineer (Cadet → 4th → 3rd Eng)",
+    org: "11 Vessels · Blue Wave, Laskaridis, Zeaborn",
+    href: "#vessels-globe",
+    summary:
+      "Completed periodic sea contracts on bulk carriers up to 82,000 DWT and container ships up to 3,078 TEU (ANTARES 2015–2016 → HECTOR 2017–2018 → PATROKLOS 2018 → ORPHEUS 2019 → APOLLON 2020 → IOLAOS 2021 → MAERSK VIGO 2022 → SAFEEN PRIZE & SAFMARINE BENGUELA 2023 → GSL VIOLETTA Feb–Jun 2024, plus MILADY/BREB TIMBER). Maintained 750–2,500 kW diesel generators, hydraulic winches, boilers, purifiers, 30–35 bar air compressors, Danaos/AMOS PMS, and ECM/ECU fault checks.",
     skills: [
-      "Diesel & Power",
+      "Diesel 750-2500 kW",
       "Winches & Hydraulics",
-      "Automation / PMS",
+      "ECM/ECU & PMS",
       "Field Repair",
     ],
   },
@@ -71,7 +81,9 @@ const ResumeSection: React.FC = () => {
             button={
               <div className="bg-black w-full">
                 <div className="w-full flex justify-between items-center mb-2 gap-2 text-gray-300">
-                  <span className="text-lg md:text-xl">{exp.from}</span>
+                  <span className="text-lg md:text-xl whitespace-nowrap">
+                    {exp.from}
+                  </span>
                   <AnimatedLine className="h-px justify-self-stretch w-full bg-black ml-2 mr-2" />
                   <span className="text-lg md:text-xl whitespace-nowrap">
                     {exp.to}
@@ -105,6 +117,26 @@ const ResumeSection: React.FC = () => {
           />
         </div>
       ))}
+
+      <div className="mb-8 md:mx-4 rounded-lg border border-zinc-800 bg-neutral-950 p-4 sm:p-5 text-sm text-gray-300">
+        <h3 className="text-xs uppercase tracking-wider text-gray-400 mb-2">
+          Education &amp; Credentials
+        </h3>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-slate-100 font-semibold">
+          <span>
+            Kerch State Maritime Technological University — Bachelor&apos;s
+            Degree
+          </span>
+          <span className="font-mono text-sky-400 text-xs sm:text-sm">
+            2013
+          </span>
+        </div>
+        <p className="text-xs text-gray-400 mt-1.5">
+          STCW III/1 Watchkeeping Engineer · Languages: English (C1), Ukrainian
+          (Native), Russian (Native) · Work eligibility: EU Temporary Protection,
+          Schengen Visa, USA C1/D.
+        </p>
+      </div>
 
       <div className="mb-4 md:mx-4 mt-4 space-y-3">
         <div className="flex justify-between border-2 bg-neutral-900 hover:bg-neutral-800 border-zinc-600 h-55 w-full p-4 transition-colors no-underline">
@@ -142,7 +174,7 @@ const ResumeSection: React.FC = () => {
               rel="noopener noreferrer"
               className="text-sky-400 hover:text-sky-300 underline"
             >
-              Extended Marine &amp; Engineering Resume ↗
+              Extended Marine &amp; Machinery Resume ↗
             </a>
           </span>
         </div>

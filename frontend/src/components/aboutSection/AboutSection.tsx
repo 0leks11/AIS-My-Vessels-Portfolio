@@ -39,12 +39,12 @@ const AboutSection: React.FC<AboutSectionProps> = ({ className }) => {
         </div>
         <div className="md:ml-3 md:w-1/2">
           <p className="leading-relaxed text-2xl md:text-3xl font-semibold mb-4">
-            Bridging mechanics, electronics, and embedded firmware for physical
-            mechanisms and interactive hardware.
+            Mechatronics, embedded firmware &amp; diagnostics — from ship engine
+            rooms to interactive physical hardware.
           </p>
           <div className="border-2 bg-neutral-900 p-4 border-zinc-600 h-55 mt-4 md:mr-6">
             <ActiveButton
-              href="mailto:ak.kozyrev01@gmail.com"
+              href="mailto:oleksiiakozyrev@gmail.com"
               icon={
                 <ArrowRightIcon className="self-end text-white stroke-[2] h-10 w-10 ml-3 transition-transform duration-500 ease-in-out group-hover:translate-x-4" />
               }
