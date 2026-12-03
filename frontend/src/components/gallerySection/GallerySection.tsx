@@ -32,7 +32,7 @@ const GallerySection: React.FC = () => {
             Vessels I&apos;ve Served On — Live AIS &amp; Tracks
           </h2>
           <p className="text-sm text-gray-400 mt-1">
-            11 commercial ships from my 2015–2024 marine contracts. Click any
+            11 commercial ships from my periodic 2014–2024 marine contracts. Click any
             vessel block to spin the 3D globe to its live position and track.
           </p>
         </div>

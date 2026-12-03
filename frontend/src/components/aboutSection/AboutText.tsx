@@ -11,16 +11,17 @@ const AboutText: React.FC<AboutTextProps> = ({ className }) => {
       className={`text-base md:text-lg xl:text-xl font-thin leading-relaxed text-slate-50 ${className || ""}`}
     >
       <p className="mb-3">
-        I build reliable systems where software meets physical hardware. My
-        background spans commercial ship engine rooms (periodic marine contracts
-        across 11 vessels, 2015–2024), shore-based fleet CANbus/OEM diagnostics
-        and warehouse standardization, production TypeScript/React interfaces,
-        and hands-on prototyping in Rust, Embedded Linux, and ESP32.
+        I build and troubleshoot systems where software meets physical hardware.
+        My background combines marine engine-room maintenance, fleet CANbus/OEM
+        diagnostics, parts and inventory standardization, and production
+        TypeScript/React interfaces. Today I develop hands-on projects with
+        Rust, Embedded Linux, ESP32, sensors, and electromechanical prototypes.
       </p>
       <p>
-        I am focused on joining creative-technology R&amp;D labs, art-engineering
-        studios, or robotics teams building kinetic mechanisms, light &amp;
-        optical installations, and responsive physical objects.
+        I am looking for an engineering role in an art studio, creative-technology
+        R&amp;D lab, or exhibition team building interactive objects, kinetic
+        mechanisms, and light installations. I bring practical experience in
+        prototyping, fault finding, maintenance, and reliable operation.
       </p>
     </div>
   );

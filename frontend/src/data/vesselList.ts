@@ -267,11 +267,11 @@ export const vesselList: Vessel[] = [
     statusNote: "ZEABORN / Technomar Shipping Inc.",
     serviceHistory: [
       {
-        from: "2024-02-01",
-        to: "2024-06 (contract/flight)",
+        from: "2024-02",
+        to: "2024-06",
         rank: "Third Engineer",
         notes:
-          "SEA dated 01.02.2024–01.06.2024 (±1m); return flight DXB→TBS 05.06.2024; primary discharge scan pending",
+          "ZEABORN / Technomar · Actual service confirmed for February–June 2024; dates shown to month precision",
       },
     ],
   },
@@ -294,11 +294,11 @@ export const vesselList: Vessel[] = [
       "Former name M/V MILADY (renamed BREB TIMBER in 2022 under IMO 9319430).",
     serviceHistory: [
       {
-        from: "Dates pending",
-        to: "Dates pending",
-        rank: "Rank pending",
+        from: "2014-06-23",
+        to: "2014-12-24",
+        rank: "Engine Cadet",
         notes:
-          "Served under former name M/V MILADY prior to 2022 rename; primary sea-service record pending",
+          "Served as Engine Cadet under the name M/V MILADY; renamed BREB TIMBER in 2022",
       },
     ],
   },

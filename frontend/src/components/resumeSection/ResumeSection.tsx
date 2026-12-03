@@ -51,13 +51,13 @@ const EXPERIENCES: ExperienceBlock[] = [
     skills: ["React & TS", "WebSockets", "OpenTelemetry", "Testing & CI/CD"],
   },
   {
-    from: "Jun 2015",
+    from: "Jun 2014",
     to: "Jun 2024",
-    role: "Marine Engineer (Cadet → 4th → 3rd Eng)",
+    role: "Marine Engineering · Third/Fourth Engineer & Engine Cadet",
     org: "11 Vessels · Blue Wave, Laskaridis, Zeaborn",
     href: "#vessels-globe",
     summary:
-      "Completed periodic sea contracts on bulk carriers up to 82,000 DWT and container ships up to 3,078 TEU (ANTARES 2015–2016 → HECTOR 2017–2018 → PATROKLOS 2018 → ORPHEUS 2019 → APOLLON 2020 → IOLAOS 2021 → MAERSK VIGO 2022 → SAFEEN PRIZE & SAFMARINE BENGUELA 2023 → GSL VIOLETTA Feb–Jun 2024, plus MILADY/BREB TIMBER). Maintained 750–2,500 kW diesel generators, hydraulic winches, boilers, purifiers, 30–35 bar air compressors, Danaos/AMOS PMS, and ECM/ECU fault checks.",
+      "Completed periodic contracts on general cargo ships, bulk carriers up to 82,000 DWT, and container ships. Served as Engine Cadet aboard MILADY in Jun–Dec 2014 and HECTOR in 2017–2018; as Third Engineer aboard ANTARES on two contracts in 2015–2016; as Fourth Engineer aboard PATROKLOS and ORPHEUS; and as Third Engineer aboard APOLLON, IOLAOS, MAERSK VIGO, SAFEEN PRIZE, SAFMARINE BENGUELA, and GSL VIOLETTA (Feb–Jun 2024). Maintained 750–2,500 kW diesel generators, hydraulic winches, boilers, purifiers, 30–35 bar air compressors, Danaos/AMOS PMS, and ECM/ECU fault checks.",
     skills: [
       "Diesel 750-2500 kW",
       "Winches & Hydraulics",

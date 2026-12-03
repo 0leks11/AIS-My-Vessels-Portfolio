@@ -53,7 +53,7 @@ const FEATURED_CASES: FeaturedCase[] = [
     badge: "Live Cloudflare D1",
     badgeStyle: "bg-cyan-950 text-cyan-300 border-cyan-700/70",
     summary:
-      "Full-stack telemetry tracking the 11 commercial ships from my marine contracts (2015–2024): scheduled Cloudflare Worker polling Open Waters AIS into D1 SQLite, track continuity filtering, and interactive MapLibre 3D globe.",
+      "Full-stack telemetry tracking the 11 commercial ships from my periodic marine contracts (2014–2024): scheduled Cloudflare Worker polling Open Waters AIS into D1 SQLite, track continuity filtering, and interactive MapLibre 3D globe.",
     stack: ["Cloudflare Workers", "D1 SQLite", "MapLibre 3D", "TypeScript"],
     href: "#vessels-globe",
     linkLabel: "Jump to Fleet & 3D Globe",
