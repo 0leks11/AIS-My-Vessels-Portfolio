@@ -1,164 +1,129 @@
 // src/components/ResumeSection/ResumeSection.tsx
 import React from "react";
 import { ActiveButton } from "../aboutSection/ActiveButton";
-import { ArrowRightIcon } from "@heroicons/react/24/outline";
-import { ArrowUpRightIcon } from "@heroicons/react/24/outline";
+import { ArrowRightIcon, ArrowUpRightIcon } from "@heroicons/react/24/outline";
 import AnimatedLine from "./AnimatedLine";
+
+interface ExperienceBlock {
+  from: string;
+  to: string;
+  role: string;
+  org: string;
+  href: string;
+  summary: string;
+  skills: string[];
+}
+
+const EXPERIENCES: ExperienceBlock[] = [
+  {
+    from: "2024",
+    to: "Present",
+    role: "Junior Embedded & Hardware Engineer",
+    org: "Custom Firmware & Prototypes",
+    href: "https://github.com/0leks11/mini-assistant",
+    summary:
+      "Replaced vendor firmware on a Yandex Station Mini (ARM32 Amlogic SoC) with a custom Linux + Rust daemon managing ALSA audio, ToF gesture radar, RGB LED matrix, and real-time voice/control pipelines. Built ESP32 hardware controllers with SSR and relay switching for 230V AC motors and heaters, coastal RTL-SDR AIS receivers on Raspberry Pi, and Fusion 360 3D-printed brackets.",
+    skills: [
+      "ESP32",
+      "Rust & Linux",
+      "Motors & Relays",
+      "Soldering & CAD",
+    ],
+  },
+  {
+    from: "2022",
+    to: "2025",
+    role: "Electro-Mechanical & Field Diagnostics",
+    org: "Fleet Service & Telemetry",
+    href: "https://github.com/0leks11",
+    summary:
+      "Executed electrical, sensor, and control-system troubleshooting across a 600+ unit industrial and rental fleet (generators, scissor lifts, and boom platforms). Worked with CANbus diagnostics, ECM/ECU telemetry, OEM control-unit flashing and calibration, hydraulic/wiring repair, and spare-parts engineering.",
+    skills: ["CANbus & ECU", "Generators", "Hydraulics", "Telemetry"],
+  },
+  {
+    from: "2014",
+    to: "2024",
+    role: "Marine Engineer (STCW III/1)",
+    org: "Commercial Fleet (11 Vessels)",
+    href: "/engineering-resume.html",
+    summary:
+      "Engine officer across bulk carriers and container ships up to 82,000 DWT. Operated and overhauled 750–2,500 kW diesel generators, deck machinery, hydraulic winches, boilers, separators, starting-air compressors (30–35 bar), and automated engine-room control panels.",
+    skills: [
+      "Diesel & Power",
+      "Winches & Hydraulics",
+      "Automation / PMS",
+      "Field Repair",
+    ],
+  },
+];
 
 const ResumeSection: React.FC = () => {
   return (
-    <section className="resume-section-wrapper min-w-xs max-w-5xl mx-auto p-8 bg-black ">
-      <h2 className="text-white text-3xl font-bold mb-4">Resume</h2>
+    <section className="resume-section-wrapper min-w-xs max-w-5xl mx-auto p-6 md:p-8 bg-black">
+      <h2 className="text-white text-3xl font-bold mb-6">
+        Experience &amp; Engineering
+      </h2>
 
-      <div className="resume-section-wrapper min-w-xs max-w-5xl mx-auto p-8 bg-black ">
-        <ActiveButton
-          href="https://www.scalosoft.com/"
-          button={
-            <div className="bg-black ml-4 mb-10 mr-4 w-full max-w-4xl ">
-              <div className="w-full flex justify-between items-center mb-2 gap-2 text-gray-300">
-                <span className="text-xl ">2024</span>
-                <AnimatedLine className="h-px justify-self-stretch w-full bg-black sm:w-132 md:w-148 lg:w-156 ml-2 mr-2" />
-                <span className="text-xl ">2025</span>
-              </div>
+      {EXPERIENCES.map((exp) => (
+        <div key={exp.role} className="group mb-10 md:px-4">
+          <ActiveButton
+            href={exp.href}
+            button={
+              <div className="bg-black w-full">
+                <div className="w-full flex justify-between items-center mb-2 gap-2 text-gray-300">
+                  <span className="text-lg md:text-xl">{exp.from}</span>
+                  <AnimatedLine className="h-px justify-self-stretch w-full bg-black ml-2 mr-2" />
+                  <span className="text-lg md:text-xl whitespace-nowrap">
+                    {exp.to}
+                  </span>
+                </div>
 
-              <div className="flex w-full justify-between items-center gap-2 text-white font-bold">
-                <span className="group-hover:underline duration-500 text-white font-bold text-3xl sm:text-3xl flex items-center gap-1">
-                  Front-End Developer
-                  <ArrowUpRightIcon className="text-white stroke-[1] h-6 w-6 duration-500 group-hover:translate-x-1 group-hover:-translate-y-1" />
-                </span>
-                <span className="text-white font-bold text-2xl sm:text-2xl">
-                  Scalosoft
-                </span>
-              </div>
+                <div className="flex flex-col sm:flex-row w-full sm:justify-between sm:items-center gap-1 text-white font-bold">
+                  <span className="group-hover:underline duration-500 text-white font-bold text-2xl sm:text-3xl flex items-center gap-1">
+                    {exp.role}
+                    <ArrowUpRightIcon className="text-white stroke-[1] h-5 w-5 shrink-0 duration-500 group-hover:translate-x-1 group-hover:-translate-y-1" />
+                  </span>
+                  <span className="text-gray-300 font-semibold text-lg sm:text-xl">
+                    {exp.org}
+                  </span>
+                </div>
 
-              <p className="w-full mt-4 text-base sm:text-xs md:text-base lg:text-base xl:text-lg font-thin leading-tight text-slate-50">
-                Tackled a high 23% drop-off rate on the old jQuery medical
-                survey by rebuilding the entirefrontend with React & TypeScript,
-                aiming to bring the rate below 12% and modernize thetech
-                stackAddressed slow updates and collaboration hurdles caused by
-                the monolithic frontend byimplementing a Micro-Frontend
-                architecture using Module Federation Vite, allowing teamsto
-                release features independently and more quicklyImproved
-                application reliability and caught integration bugs earlier by
-                setting up a fulltesting suite, including Jest for components,
-                Pact for API contracts, and Cypress for userjourney
-                testingOptimized the survey's loading performance to meet the
-                &lt3s TTI target on slow 3Gconnections through code splitting
-                and lazy loading (React.lazy, Vite), making the userexperience
-                much smootherEnhanced accessibility for screen reader users by
-                fixing over 20 linting issues and usingcorrect semantic HTML,
-                achieving WCAG 2.2 complianceEnabled safe A/B testing between
-                different survey versions using feature flags (Unleash),
-                discovering a layout that increased user completion rates by 7
-                percentage pointsImplemented client-side tracing with
-                OpenTelemetry JS to better diagnose performanceissues, helping
-                pinpoint and fix slow GraphQL queries that impacted usersWorked
-                closely with backend developers, medical staff, and legal
-                experts to ensure allfrontend features strictly followed Swiss
-                healthcare regulations (MDR, ePDK, GDPR)
-              </p>
+                <p className="w-full mt-4 text-sm md:text-base xl:text-lg font-thin leading-relaxed text-slate-20">
+                  <span className="text-slate-100">{exp.summary}</span>
+                </p>
 
-              <div className="mt-4 flex flex-wrap gap-6 text-sm sm:text-base text-gray-300">
-                <div className="w-full flex flex-row justify-start">
-                  <div className="flex w-full flex-col mr-2 items-start">
-                    <span>React</span>
-                    <AnimatedLine className="w-full h-px w-16 bg-black" />
-                  </div>
-                  <div className="flex w-full flex-col mr-2 items-start">
-                    <span>JavaScript</span>
-                    <AnimatedLine className="w-full h-px w-16 bg-black" />
-                  </div>
-                  <div className="flex w-full flex-col mr-2 items-start">
-                    <span>Chart.js</span>
-                    <AnimatedLine className="w-full h-px w-16 bg-black" />
-                  </div>
-                  <div className="flex w-full flex-col mr-2 items-start">
-                    <span>Nginx</span>
-                    <AnimatedLine className="w-full h-px w-16 bg-black" />
-                  </div>
+                <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm sm:text-base text-gray-300">
+                  {exp.skills.map((skill) => (
+                    <div key={skill} className="flex flex-col items-start">
+                      <span>{skill}</span>
+                      <AnimatedLine className="w-full h-px bg-black mt-1" />
+                    </div>
+                  ))}
                 </div>
               </div>
-            </div>
-          }
-        />
-      </div>
+            }
+          />
+        </div>
+      ))}
 
-      <div className="group transition-colors resume-section-wrapper min-w-xs max-w-5xl mx-auto p-8 bg-black ">
-        <ActiveButton
-          href="https://evercity.io/"
-          button={
-            <div className="bg-black ml-4 mb-10 mr-4 w-full max-w-4xl ">
-              <div className="w-full flex justify-between items-center mb-2 gap-2 text-gray-300">
-                <span className="text-xl ">2023</span>
-                <AnimatedLine className="h-px justify-self-stretch w-full bg-black sm:w-132 md:w-148 lg:w-156 ml-2 mr-2" />
-                <span className="text-xl ">2024</span>
-              </div>
-
-              <div className="flex w-full justify-between items-center gap-2 text-white font-bold">
-                <span className="group-hover:underline text-white font-bold text-3xl sm:text-3xl flex items-center gap-1">
-                  Front-End Developer
-                  <ArrowUpRightIcon className="text-white stroke-[1] h-6 w-6 duration-500 group-hover:translate-x-1 group-hover:-translate-y-1" />
-                </span>
-                <span className="text-white font-bold text-2xl sm:text-2xl">
-                  Evercity
-                </span>
-              </div>
-
-              <p className="w-full mt-4 text-base sm:text-xs md:text-base lg:text-base xl:text-lg font-thin leading-tight text-slate-50">
-                Developed a UI Kit with ready-to-use components to standardize
-                interfaces across multiple projects. Built a discussion system
-                to facilitate communication between companies within the
-                platform. Implemented a report generation system fully compliant
-                with EU regulations. Integrated automatic EU Taxonomy
-                eligibility and alignment calculations using a webhook-based
-                approach. Designed and implemented an administration panel and
-                knowledge base to optimize internal processes. Developed
-                analytical dashboards to visualize key performance metrics,
-                enabling data-driven decision-making.
-              </p>
-
-              <div className="mt-4 flex flex-wrap gap-6 text-sm sm:text-base text-gray-300">
-                <div className="w-full flex flex-row justify-start">
-                  <div className="flex w-full flex-col mr-2 items-start">
-                    <span>React</span>
-                    <AnimatedLine className="w-full h-px w-16 bg-black" />
-                  </div>
-                  <div className="flex w-full flex-col mr-2 items-start">
-                    <span>Rest API</span>
-                    <AnimatedLine className="w-full h-px w-16 bg-black" />
-                  </div>
-                  <div className="flex w-full flex-col mr-2 items-start">
-                    <span>JavaScript</span>
-                    <AnimatedLine className="w-full h-px w-16 bg-black" />
-                  </div>
-                  <div className="flex w-full flex-col mr-2 items-start">
-                    <span>WebSockets</span>
-                    <AnimatedLine className="w-full h-px w-16 bg-black" />
-                  </div>
-                </div>
-              </div>
-            </div>
-          }
-        />
-      </div>
-      <div className="mb-4 ml-4 mr-10 mt-3">
-        <div className=" flex justify-between border-2 bg-neutral-900 hover:bg-neutral-800 bg-neutral-900 border-zinc-600 h-55 w-full p-4 transition-colors no-underline ">
+      <div className="mb-4 md:mx-4 mt-4 space-y-3">
+        <div className="flex justify-between border-2 bg-neutral-900 hover:bg-neutral-800 border-zinc-600 h-55 w-full p-4 transition-colors no-underline">
           <ActiveButton
             href="/resume.html"
             icon={
               <ArrowRightIcon className="self-end text-white stroke-[2] h-10 w-10 ml-3 transition-transform duration-500 ease-in-out group-hover:translate-x-4" />
             }
             button={
-              <div className="transition-transform transform text-white items-start font-normal sm:text-xl  md:text-2xl lg:text-4xl xl:text-4xl flex flex-col ml-3">
+              <div className="transition-transform transform text-white items-start font-normal sm:text-xl md:text-2xl lg:text-4xl xl:text-4xl flex flex-col ml-3">
                 <div className="relative overflow-hidden w-full sm:h-6 md:h-7 lg:h-10 xl:h-10">
-                  <p className=" duration-500 ease-in-out  sm:group-hover:-translate-y-6 md:group-hover:-translate-y-7 lg:group-hover:-translate-y-10 xl:group-hover:-translate-y-10 flex flex-col">
+                  <p className="duration-500 ease-in-out sm:group-hover:-translate-y-6 md:group-hover:-translate-y-7 lg:group-hover:-translate-y-10 xl:group-hover:-translate-y-10 flex flex-col">
                     <span>View</span>
                     <span>View</span>
                   </p>
                 </div>
                 <div className="h-2"></div>
                 <div className="relative overflow-hidden w-full sm:h-6 md:h-7 lg:h-10 xl:h-10">
-                  <p className="duration-500 delay-150 ease-in-out  sm:group-hover:-translate-y-6 md:group-hover:-translate-y-7 lg:group-hover:-translate-y-10 xl:group-hover:-translate-y-10 flex flex-col">
+                  <p className="duration-500 delay-150 ease-in-out sm:group-hover:-translate-y-6 md:group-hover:-translate-y-7 lg:group-hover:-translate-y-10 xl:group-hover:-translate-y-10 flex flex-col">
                     <span>Full Resumé</span>
                     <span>Full Resumé</span>
                   </p>
@@ -167,6 +132,19 @@ const ResumeSection: React.FC = () => {
               </div>
             }
           />
+        </div>
+        <div className="flex flex-wrap items-center justify-between text-xs sm:text-sm text-gray-400 px-1">
+          <span>
+            Also available:{" "}
+            <a
+              href="/engineering-resume.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sky-400 hover:text-sky-300 underline"
+            >
+              Extended Marine &amp; Engineering Resume ↗
+            </a>
+          </span>
         </div>
       </div>
     </section>

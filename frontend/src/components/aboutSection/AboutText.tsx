@@ -8,19 +8,21 @@ interface AboutTextProps {
 const AboutText: React.FC<AboutTextProps> = ({ className }) => {
   return (
     <div
-      className={`text-base sm:text-sx md:text-lg lg:text-xl xl:text-xl font-thin leading-tight text-slate-50 ${className}`}
+      className={`text-base md:text-lg xl:text-xl font-thin leading-relaxed text-slate-50 ${className || ""}`}
     >
       <p className="mb-3">
-        I enjoy exploring new tools, finding creative solutions, and
-        collaborating with teams to make projects intuitive and user-friendly
-        for everyone. I am open to collaboration and always welcome new ideas.
+        I am an engineer combining hands-on mechanics, electrical wiring, and
+        embedded software. After nearly a decade maintaining marine propulsion,
+        hydraulics, winches, and power generation systems at sea, I now focus on
+        Junior Embedded &amp; Electro-Mechanical prototyping: ESP32 microcontrollers,
+        custom Rust and Linux firmware, motors, relays, sensors, and light PCB/bench soldering.
       </p>
       <p>
-        I draw inspiration from traveling, instrumental music, learning about
-        different cultures, and connecting with people who share my interests
-        and values. I love discovering new things and strive to stay mindful of
-        the environment. I also care deeply about animals and value the
-        opportunity to learn kindness and spontaneity from them.
+        I am especially excited to collaborate with artists, kinetic studios,
+        exhibitions, and galleries that build complex physical installations with
+        moving mechanisms, winches, and responsive electronics. Outside the
+        workshop, I enjoy traveling, instrumental music, learning from
+        different cultures, and caring for animals.
       </p>
     </div>
   );

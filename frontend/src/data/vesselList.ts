@@ -129,14 +129,14 @@ export const vesselList: Vessel[] = [
   {
     name: "MAERSK VIGO",
     type: "Container Ship",
-    flag: "Singapore",
-    flagCode: "SG",
-    mmsi: "565967000",
+    flag: "India",
+    flagCode: "IN",
+    mmsi: "419002072",
     dwt: 23338,
     loa: 175.47,
     beam: 27.71,
     yearBuilt: 2010,
-    registryPort: "SINGAPORE",
+    registryPort: "MUMBAI",
     imoNumber: "9401697",
     imageComponent: VesselmaerskVigo,
     marinetrafficUrl:
