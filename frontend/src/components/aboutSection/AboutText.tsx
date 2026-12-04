@@ -16,8 +16,9 @@ const AboutText: React.FC<AboutTextProps> = ({ className }) => {
         diagnostics, parts and inventory standardization, and production
         TypeScript/React interfaces. Today I develop hands-on projects with
         Rust, Embedded Linux, ESP32, sensors, and electromechanical prototypes.
-        I model enclosures and mounts for my electronics in Autodesk Fusion 360
-        and SolidCraft, then 3D-print the parts on a Bambu Lab printer.
+        For rapid prototyping, I model enclosures and mounts for my electronics
+        in Autodesk Fusion 360 and SolidCraft, then 3D-print the parts on a
+        Bambu Lab printer.
       </p>
       <p>
         I am looking for an engineering role in an art studio, creative-technology
