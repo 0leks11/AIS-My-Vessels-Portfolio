@@ -8,19 +8,23 @@ interface AboutTextProps {
 const AboutText: React.FC<AboutTextProps> = ({ className }) => {
   return (
     <div
-      className={`text-base sm:text-sx md:text-lg lg:text-xl xl:text-xl font-thin leading-tight text-slate-50 ${className}`}
+      className={`text-base md:text-lg xl:text-xl font-thin leading-relaxed text-slate-50 ${className || ""}`}
     >
       <p className="mb-3">
-        I enjoy exploring new tools, finding creative solutions, and
-        collaborating with teams to make projects intuitive and user-friendly
-        for everyone. I am open to collaboration and always welcome new ideas.
+        I build and troubleshoot systems where software meets physical hardware.
+        My background combines marine engine-room maintenance, fleet CANbus/OEM
+        diagnostics, parts and inventory standardization, and production
+        TypeScript/React interfaces. Today I develop hands-on projects with
+        Rust, Embedded Linux, ESP32, sensors, and electromechanical prototypes.
+        For rapid prototyping, I model enclosures and mounts for my electronics
+        in Autodesk Fusion 360 and SolidCraft, then 3D-print the parts on a
+        Bambu Lab printer.
       </p>
       <p>
-        I draw inspiration from traveling, instrumental music, learning about
-        different cultures, and connecting with people who share my interests
-        and values. I love discovering new things and strive to stay mindful of
-        the environment. I also care deeply about animals and value the
-        opportunity to learn kindness and spontaneity from them.
+        I am looking for an engineering role in an art studio, creative-technology
+        R&amp;D lab, or exhibition team building interactive objects, kinetic
+        mechanisms, and light installations. I bring practical experience in
+        prototyping, fault finding, maintenance, and reliable operation.
       </p>
     </div>
   );

@@ -1,8 +1,72 @@
-import { render, screen } from '@testing-library/react';
-import App from './App';
+import { render, screen, waitFor } from "@testing-library/react";
 
-test('renders learn react link', () => {
+jest.mock(
+  "maplibre-gl",
+  () => ({
+    Map: jest.fn(() => ({
+      addControl: jest.fn(),
+      on: jest.fn(),
+      remove: jest.fn(),
+    })),
+    Marker: jest.fn(() => ({
+      setLngLat: jest.fn().mockReturnThis(),
+      addTo: jest.fn().mockReturnThis(),
+      remove: jest.fn(),
+    })),
+    NavigationControl: jest.fn(),
+    Popup: jest.fn(() => ({
+      setLngLat: jest.fn().mockReturnThis(),
+      setHTML: jest.fn().mockReturnThis(),
+      addTo: jest.fn().mockReturnThis(),
+      remove: jest.fn(),
+    })),
+    setWorkerUrl: jest.fn(),
+  }),
+  { virtual: true }
+);
+
+jest.mock("maplibre-gl/dist/maplibre-gl.css", () => ({}), { virtual: true });
+
+class MockObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+(global as any).IntersectionObserver = MockObserver;
+(global as any).ResizeObserver = MockObserver;
+
+beforeEach(() => {
+  (global as any).fetch = jest.fn(() =>
+    Promise.resolve({
+      ok: true,
+      json: () =>
+        Promise.resolve({
+          vessels: [],
+          comments: [],
+          totalVisits: 0,
+          uniqueCountries: 0,
+          topCountries: [],
+        }),
+    })
+  );
+});
+
+import App from "./App";
+
+test("renders portfolio owner heading and key sections", async () => {
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+  const headings = await screen.findAllByText(/Oleksii Kozyrev/i);
+  expect(headings.length).toBeGreaterThanOrEqual(1);
+  expect(
+    screen.getByText(/Mechatronics & Embedded Systems Engineer/i)
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText(/Featured Hardware & Systems/i)
+  ).toBeInTheDocument();
+  expect(screen.getAllByText(/ANTARES/i).length).toBeGreaterThanOrEqual(1);
+  expect(screen.queryByText(/^EMMA$/)).not.toBeInTheDocument();
+  expect(screen.getByText(/Interactive 3D Fleet Globe/i)).toBeInTheDocument();
+  expect(screen.getByText(/Public Guestbook/i)).toBeInTheDocument();
+  await waitFor(() => expect((global as any).fetch).toHaveBeenCalled());
 });

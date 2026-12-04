@@ -1,0 +1,11 @@
+name = "ais-portfolio-api"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ais-portfolio-db"
+database_id = "145b292f-9a2c-469f-ae17-57625e2fe32c"

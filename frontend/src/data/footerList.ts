@@ -16,7 +16,7 @@ export interface Contact {
 }
 export const footerList: Contact[] = [
   {
-    href: "https://www.linkedin.com/in/oleksii-kozyrev-106b37261",
+    href: "https://www.linkedin.com/in/oleksii-kozyrev",
     icon: faLinkedin,
   },
   {
@@ -24,7 +24,7 @@ export const footerList: Contact[] = [
     icon: faGithub,
   },
   {
-    href: "mailto:ak.kozyrev01@gmail.com",
+    href: "mailto:oleksiiakozyrev@gmail.com",
     icon: faAt,
   },
   {

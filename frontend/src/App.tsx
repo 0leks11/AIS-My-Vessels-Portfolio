@@ -1,17 +1,18 @@
 import React, { useState, useEffect, useRef } from "react";
 import ProfileAvatarL from "./components/aboutSection/ProfileAvatarL";
 import AboutSection from "./components/aboutSection/AboutSection";
+import FeaturedProjectsSection from "./components/featuredSection/FeaturedProjectsSection";
 import ResumeSection from "./components/resumeSection/ResumeSection";
 import RepositorySection from "./components/repositorySection/RepositorySection";
 import GallerySection from "./components/gallerySection/GallerySection";
+import GuestbookSection from "./components/guestbookSection/GuestbookSection";
 import Footer from "./components/footer/Footer";
-import ChatBot from "./components/chatBot/ChatBot";
-import { WebSocketProvider } from "./context/WebSocketContext";
 import WavingGrid from "./components/aboutSection/WavingGrid";
+import { useVisitTracker } from "./hooks/usePortfolioData";
 
 const App: React.FC = () => {
-  const [isChatOpen] = useState<boolean>(false);
   const footerRef = useRef<HTMLDivElement | null>(null);
+  const visitSummary = useVisitTracker();
 
   const [windowSize, setWindowSize] = useState<{
     width: number;
@@ -34,32 +35,30 @@ const App: React.FC = () => {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-black flex flex-col overflow-hidden">
+    <div className="relative min-h-screen bg-black flex flex-col overflow-x-hidden">
       <div className="fixed inset-0 z-10">
         <WavingGrid />
       </div>
-      <div className="absolute top-20 right-60 z-50">
+      <div className="hidden lg:block absolute top-20 right-16 xl:right-32 z-50">
         <ProfileAvatarL />
       </div>
       <div className="relative min-h-screen flex flex-col items-center z-20">
-        <div className="h-[20px] sm:h-[10px] lg:h-[30px] transition-all duration-500"></div>
-        <div className="container m-2">
+        <div className="h-[20px] sm:h-[10px] lg:h-[30px] transition-all duration-500" />
+        <div className="container mx-auto px-2 sm:px-4 space-y-6">
           <AboutSection />
-          <div className="h-[20px] sm:h-[10px] lg:h-[30px] transition-all duration-500"></div>
+          <FeaturedProjectsSection />
           <ResumeSection />
-          <div className="h-[20px] sm:h-[10px] lg:h-[30px] transition-all duration-500"></div>
-          <WebSocketProvider>
-            <div className="App">
-              <GallerySection />
-            </div>
-          </WebSocketProvider>
-          <div className="h-[20px] sm:h-[10px] lg:h-[30px] transition-all duration-500"></div>
+          <GallerySection />
           <RepositorySection />
+          <GuestbookSection />
         </div>
-        <div className="h-[20px] sm:h-[10px] lg:h-[30px] transition-all duration-500"></div>
-        <Footer ref={footerRef} windowSize={windowSize} />
+        <div className="h-[20px] sm:h-[10px] lg:h-[30px] transition-all duration-500" />
+        <Footer
+          ref={footerRef}
+          windowSize={windowSize}
+          visitSummary={visitSummary}
+        />
       </div>
-      <div className="absolute inset-30 z-40">{isChatOpen && <ChatBot />}</div>
     </div>
   );
 };
