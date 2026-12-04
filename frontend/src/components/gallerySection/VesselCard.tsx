@@ -241,7 +241,7 @@ const VesselCard: React.FC<VesselCardProps> = ({
         id={detailsId}
         hidden={!detailsOpen}
         onClick={(event) => event.stopPropagation()}
-        className={`absolute inset-x-[-1px] top-full cursor-auto rounded-b-lg border border-t-zinc-800 bg-neutral-950 px-3 py-2.5 text-xs text-gray-300 shadow-xl shadow-black/70 space-y-1.5 break-words ${isSelected ? "border-sky-400" : isRetired ? "border-rose-700/70" : "border-zinc-700"}`}
+        className={`absolute inset-x-0 top-full cursor-auto rounded-b-lg border border-t-zinc-800 bg-neutral-950 px-3 py-2.5 text-xs text-gray-300 shadow-xl shadow-black/70 space-y-1.5 break-words ${isSelected ? "border-sky-400" : isRetired ? "border-rose-700/70" : "border-zinc-700"}`}
       >
         <div className="flex justify-between">
           <span className="text-gray-400">IMO / MMSI:</span>
