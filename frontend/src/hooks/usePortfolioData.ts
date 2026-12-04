@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { API_BASE_URL } from "../config/api";
 import { vesselList as staticVessels } from "../data/vesselList";
 import { VESSEL_IMAGES_BY_MMSI } from "../data/vesselImages";
+import { sortVesselsByFirstService } from "../utils/vesselChronology";
 import {
   Vessel,
   GuestComment,
@@ -11,8 +12,9 @@ import {
 
 function mergeWithStaticImages(apiVessels: any[]): Vessel[] {
   const staticByMmsi = new Map(staticVessels.map((v) => [v.mmsi, v]));
+  const staticByImo = new Map(staticVessels.map((v) => [v.imoNumber, v]));
   return apiVessels.map((item) => {
-    const base = staticByMmsi.get(item.mmsi);
+    const base = staticByMmsi.get(item.mmsi) || staticByImo.get(item.imo);
     return {
       name: item.name || base?.name || "Unknown",
       type: item.type || base?.type || "Vessel",
@@ -33,9 +35,10 @@ function mergeWithStaticImages(apiVessels: any[]): Vessel[] {
       retiredDate: item.retiredDate || null,
       lastPort: item.lastPort || null,
       statusNote: item.statusNote || null,
-      serviceHistory: Array.isArray(item.serviceHistory)
-        ? item.serviceHistory
-        : [],
+      serviceHistory:
+        Array.isArray(item.serviceHistory) && item.serviceHistory.length > 0
+          ? item.serviceHistory
+          : base?.serviceHistory ?? [],
       position: item.position || null,
       track: Array.isArray(item.track) ? item.track : [],
       updatedAt: item.updatedAt,
@@ -44,7 +47,9 @@ function mergeWithStaticImages(apiVessels: any[]): Vessel[] {
 }
 
 export function useVessels() {
-  const [vessels, setVessels] = useState<Vessel[]>(staticVessels);
+  const [vessels, setVessels] = useState<Vessel[]>(() =>
+    sortVesselsByFirstService(staticVessels),
+  );
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -56,7 +61,7 @@ export function useVessels() {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (Array.isArray(data.vessels) && data.vessels.length > 0) {
-        setVessels(mergeWithStaticImages(data.vessels));
+        setVessels(sortVesselsByFirstService(mergeWithStaticImages(data.vessels)));
       }
     } catch (err: any) {
       setError(err?.message || "Failed to load live vessel data");

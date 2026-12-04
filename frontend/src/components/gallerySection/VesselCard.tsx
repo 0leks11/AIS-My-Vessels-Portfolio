@@ -1,11 +1,10 @@
 // src/components/gallerySection/VesselCard.tsx
-import React from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import Flag from "react-world-flags";
-import { Collapsible } from "../resumeSection/Collapsible";
 import NavigationStatus from "./NavigationalStatus";
 import TimeAgo from "./TimeAgo";
 import FormattedDate from "./FormattedDate";
-import { ArrowDownLeftIcon, ArrowTopRightOnSquareIcon } from "@heroicons/react/24/solid";
+import { ChevronDownIcon, ArrowTopRightOnSquareIcon } from "@heroicons/react/24/solid";
 import { Vessel } from "../../types/vesselTypes";
 
 interface VesselCardProps {
@@ -19,6 +18,24 @@ const VesselCard: React.FC<VesselCardProps> = ({
   isSelected,
   onSelect,
 }) => {
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const cardRef = useRef<HTMLElement>(null);
+  const detailsButtonRef = useRef<HTMLButtonElement>(null);
+  const detailsId = useId();
+
+  useEffect(() => {
+    if (!detailsOpen) return;
+
+    const closeOnOutsidePress = (event: PointerEvent) => {
+      if (!cardRef.current?.contains(event.target as Node)) {
+        setDetailsOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsidePress);
+    return () => document.removeEventListener("pointerdown", closeOnOutsidePress);
+  }, [detailsOpen]);
+
   const pos = vessel.position;
   const isRetired =
     vessel.lifecycleStatus === "scrapped" ||
@@ -27,8 +44,27 @@ const VesselCard: React.FC<VesselCardProps> = ({
 
   return (
     <article
+      ref={cardRef}
       onClick={() => onSelect(vessel)}
-      className={`flex flex-col justify-between rounded-lg overflow-hidden border transition-all duration-300 cursor-pointer bg-neutral-900/95 text-slate-100 ${
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse") setDetailsOpen(false);
+      }}
+      onBlur={(event) => {
+        if (
+          event.relatedTarget instanceof Node &&
+          !event.currentTarget.contains(event.relatedTarget)
+        ) {
+          setDetailsOpen(false);
+        }
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && detailsOpen) {
+          event.stopPropagation();
+          setDetailsOpen(false);
+          detailsButtonRef.current?.focus();
+        }
+      }}
+      className={`relative flex min-w-0 flex-col rounded-lg border transition duration-300 cursor-pointer bg-neutral-900/95 text-slate-100 ${detailsOpen ? "z-20 rounded-b-none" : ""} ${
         isSelected
           ? "border-sky-400 ring-2 ring-sky-400/50 shadow-lg shadow-sky-900/30 -translate-y-0.5"
           : isRetired
@@ -37,7 +73,7 @@ const VesselCard: React.FC<VesselCardProps> = ({
       }`}
     >
       <div>
-        <div className="flex items-center justify-between gap-2 p-3 bg-neutral-950/80 border-b border-zinc-800">
+        <div className="flex items-center justify-between gap-2 rounded-t-lg p-3 bg-neutral-950/80 border-b border-zinc-800">
           <div className="flex items-center min-w-0">
             <Flag
               code={vessel.flagCode}
@@ -87,74 +123,9 @@ const VesselCard: React.FC<VesselCardProps> = ({
             </div>
           )}
         </div>
-
-        <div className="relative bg-neutral-900 border-y border-zinc-800">
-          <Collapsible
-            button={
-              <p className="flex items-center justify-between w-full px-3 py-2 text-sm font-medium text-gray-300 hover:text-white">
-                Vessel Details &amp; Career Log
-              </p>
-            }
-            content={
-              <div className="w-full bg-neutral-950 border-t border-zinc-800 px-3 py-2.5 text-xs space-y-1.5 text-gray-300">
-                <div className="flex justify-between">
-                  <span className="text-gray-400">IMO / MMSI:</span>
-                  <span className="font-mono text-slate-100">
-                    {vessel.imoNumber} / {vessel.mmsi}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-400">Port of registry:</span>
-                  <span>{vessel.registryPort}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-400">Year / DWT:</span>
-                  <span>
-                    {vessel.yearBuilt || "—"} ·{" "}
-                    {vessel.dwt ? `${vessel.dwt.toLocaleString()} t` : "—"}
-                  </span>
-                </div>
-                <div className="pt-1.5 border-t border-zinc-800">
-                  <p className="text-[11px] uppercase tracking-wider text-gray-400 mb-1">
-                    Service History
-                  </p>
-                  {vessel.serviceHistory && vessel.serviceHistory.length > 0 ? (
-                    <ul className="space-y-1.5">
-                      {vessel.serviceHistory.map((item, idx) => (
-                        <li key={idx} className="text-slate-200">
-                          <div>
-                            <span className="text-sky-300 font-mono">
-                              {item.from} – {item.to}
-                            </span>
-                            {item.rank ? ` · ${item.rank}` : ""}
-                            {item.ports && item.ports.length > 0
-                              ? ` (${item.ports.join(" → ")})`
-                              : ""}
-                          </div>
-                          {item.notes && (
-                            <p className="text-[11px] text-gray-400 mt-0.5 leading-snug">
-                              {item.notes}
-                            </p>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-zinc-500 italic">
-                      Voyage dates &amp; ports log pending update.
-                    </p>
-                  )}
-                </div>
-              </div>
-            }
-            icon={
-              <ArrowDownLeftIcon className="w-4 h-4 text-gray-400 pointer-events-none" />
-            }
-          />
-        </div>
       </div>
 
-      <div className="p-3 text-xs space-y-1.5">
+      <div className="flex-1 p-3 text-xs space-y-1.5">
         {isRetired ? (
           <div className="p-2 rounded bg-rose-950/50 border border-rose-800/70 text-rose-200 space-y-1">
             <p className="font-semibold">
@@ -245,6 +216,80 @@ const VesselCard: React.FC<VesselCardProps> = ({
             MarineTraffic
             <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5" />
           </a>
+        </div>
+      </div>
+
+      <button
+        ref={detailsButtonRef}
+        type="button"
+        aria-expanded={detailsOpen}
+        aria-controls={detailsId}
+        onClick={(event) => {
+          event.stopPropagation();
+          setDetailsOpen((open) => !open);
+        }}
+        className={`flex w-full items-center justify-between gap-2 border-t border-zinc-800 bg-neutral-900 px-3 py-2 text-left text-sm font-medium text-gray-300 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-400 ${detailsOpen ? "" : "rounded-b-lg"}`}
+      >
+        Vessel Details &amp; Career Log
+        <ChevronDownIcon
+          aria-hidden="true"
+          className={`h-4 w-4 shrink-0 text-gray-400 transition-transform ${detailsOpen ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      <div
+        id={detailsId}
+        hidden={!detailsOpen}
+        onClick={(event) => event.stopPropagation()}
+        className={`absolute inset-x-[-1px] top-full cursor-auto rounded-b-lg border border-t-zinc-800 bg-neutral-950 px-3 py-2.5 text-xs text-gray-300 shadow-xl shadow-black/70 space-y-1.5 break-words ${isSelected ? "border-sky-400" : isRetired ? "border-rose-700/70" : "border-zinc-700"}`}
+      >
+        <div className="flex justify-between">
+          <span className="text-gray-400">IMO / MMSI:</span>
+          <span className="font-mono text-slate-100">
+            {vessel.imoNumber} / {vessel.mmsi}
+          </span>
+        </div>
+        <div className="flex justify-between gap-2">
+          <span className="shrink-0 text-gray-400">Port of registry:</span>
+          <span className="min-w-0 text-right">{vessel.registryPort}</span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-gray-400">Year / DWT:</span>
+          <span>
+            {vessel.yearBuilt || "—"} ·{" "}
+            {vessel.dwt ? `${vessel.dwt.toLocaleString()} t` : "—"}
+          </span>
+        </div>
+        <div className="pt-1.5 border-t border-zinc-800">
+          <p className="text-[11px] uppercase tracking-wider text-gray-400 mb-1">
+            Service History
+          </p>
+          {vessel.serviceHistory && vessel.serviceHistory.length > 0 ? (
+            <ul className="space-y-1.5">
+              {vessel.serviceHistory.map((item, idx) => (
+                <li key={idx} className="text-slate-200">
+                  <div>
+                    <span className="text-sky-300 font-mono">
+                      {item.from} – {item.to}
+                    </span>
+                    {item.rank ? ` · ${item.rank}` : ""}
+                    {item.ports && item.ports.length > 0
+                      ? ` (${item.ports.join(" → ")})`
+                      : ""}
+                  </div>
+                  {item.notes && (
+                    <p className="text-[11px] text-gray-400 mt-0.5 leading-snug">
+                      {item.notes}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-zinc-500 italic">
+              Voyage dates &amp; ports log pending update.
+            </p>
+          )}
         </div>
       </div>
     </article>
