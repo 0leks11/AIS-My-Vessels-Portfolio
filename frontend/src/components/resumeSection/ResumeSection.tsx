@@ -28,7 +28,7 @@ const EXPERIENCES: ExperienceBlock[] = [
     to: "Present",
     role: "Embedded & Hardware Prototyping",
     org: "Rust, Linux & ESP32",
-    href: "https://github.com/0leks11/mini-assistant",
+    href: "https://github.com/0leks11",
     summary:
       "Replaced vendor userspace software on a Yandex Station Mini 1 (ARM32 Amlogic A113X) with an open-source Rust daemon managing 8-ch ALSA PDM audio, Rustpotter wake word, Gemini Live / OpenAI Realtime WebSockets, ST VL53L0X ToF gesture radar, SN3236 RGB LED matrix, and Home Assistant (210+ unit tests). Integrated ESPHome 3.3V/5V UART climate control (Midea AC), NFC POS tooling, Fusion 360 3D-printed brackets, and Phase 1 230V AC SSR/interlock architecture for esp32-dryer-controller.",
     skills: [
@@ -44,7 +44,7 @@ const EXPERIENCES: ExperienceBlock[] = [
     to: "Jun 2026",
     role: "Technical Parts & Inventory Standardization",
     org: "Georent · Tbilisi",
-    href: "https://www.linkedin.com/in/oleksii-kozyrev",
+    href: "https://www.georent.ge/en",
     summary:
       "Supported parts identification, CANbus/OEM fault diagnostics, and service workflows across a 600+ unit rental fleet (JLG/Sinoboom lifts and diesel generators), including manufacturer-guided Sinoboom control-unit flashing/calibration and telematics. Earlier (Jun–Oct 2025) standardized three shipping-container spare-parts warehouses, matching OEM references with 1C accounting records across 500+ active items.",
     skills: ["CANbus & OEM", "Sinoboom Flash", "OEM BOM / 1C", "Generators"],
@@ -55,7 +55,7 @@ const EXPERIENCES: ExperienceBlock[] = [
     to: "Oct 2025",
     role: "Frontend / TypeScript Engineer",
     org: "Evercity & Scalo · Remote",
-    href: "https://github.com/0leks11",
+    href: "https://www.scalosoft.com/",
     summary:
       "Built production React & TypeScript interfaces for climate-compliance dashboards (Evercity, Feb–Oct 2023) and Swiss healthcare survey workflows (Scalo, Dec 2023–Oct 2025): Module Federation micro-frontends, WebSockets, OpenTelemetry tracing, and automated Jest/Cypress/Pact testing — foundation for hardware control UIs and live telemetry.",
     skills: ["React & TS", "WebSockets", "OpenTelemetry", "Testing & CI/CD"],
@@ -72,7 +72,7 @@ const EXPERIENCES: ExperienceBlock[] = [
       ],
       [
         { name: "Blue Wave", href: "https://bluewaveshipping.com/index.php/en/fleet" },
-        { name: "Zeaborn", href: zeabornFleetHref },
+        { name: "Zeaborn", href: "https://www.wilhelmsen-ahrenkiel.com/company/about-us" },
       ],
     ],
     href: zeabornFleetHref,
