@@ -1,6 +1,7 @@
 import React from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import GuestbookSection from "./GuestbookSection";
+import AskAboutButton from "./AskAboutButton";
 
 test("guests can load history and reply; only a verified owner gets the highlighted name", async () => {
   const initialFetch = global.fetch;
@@ -10,7 +11,7 @@ test("guests can load history and reply; only a verified owner gets the highligh
     let data;
     if (init?.method === "POST") {
       const {author, message, replyTo} = JSON.parse(String(init.body));
-      data = {comment: {id: 6, created_at, author, role: "guest",
+      data = {comment: {id: replyTo ? 6 : 7, created_at, author, role: "guest",
         message, reply_to: replyTo, reply_author: replyTo ? "Visitor" : null}};
     } else if (url.searchParams.has("before")) {
       data = {comments: [{id: 1, author: "Earlier visitor", message: "Historical post", created_at}], next_before: null};
@@ -24,7 +25,7 @@ test("guests can load history and reply; only a verified owner gets the highligh
   });
   global.fetch = mockFetch as typeof fetch;
   try {
-    render(<GuestbookSection />);
+    render(<><AskAboutButton topicId="vessel-9502635" /><GuestbookSection /></>);
     expect(screen.queryByRole("form", {name: "Owner sign-in"})).not.toBeInTheDocument();
     expect(await screen.findByText("A public question")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", {name: "Load older messages"}));
@@ -54,6 +55,16 @@ test("guests can load history and reply; only a verified owner gets the highligh
       method: "POST",
       headers: {"Content-Type": "application/json"},
     }));
+
+    fireEvent.click(screen.getByRole("button", {name: "Ask about HECTOR"}));
+    const composer = screen.getByRole("textbox", {name: "Message"});
+    expect(composer).toHaveFocus();
+    expect(composer).toHaveAccessibleDescription("About: HECTOR");
+    fireEvent.change(composer, {target: {value: "How was life on board?"}});
+    fireEvent.click(screen.getByRole("button", {name: "Post"}));
+    const question = within((await screen.findByText("How was life on board?")).closest("article")!);
+    expect(question.getByRole("link", {name: "About: HECTOR"})).toHaveAttribute("href", "#vessel-9502635");
+    expect(composer).not.toHaveAccessibleDescription();
   } finally {
     global.fetch = initialFetch;
   }

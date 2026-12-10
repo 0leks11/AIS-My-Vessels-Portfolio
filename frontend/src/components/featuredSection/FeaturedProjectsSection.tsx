@@ -1,4 +1,5 @@
 import React from "react";
+import AskAboutButton from "../guestbookSection/AskAboutButton";
 import { ArrowUpRightIcon } from "@heroicons/react/24/outline";
 
 interface FeaturedCase {
@@ -83,6 +84,7 @@ const FeaturedProjectsSection: React.FC = () => {
         {FEATURED_CASES.map((item) => (
           <article
             key={item.index}
+            id={`project-${item.index}`}
             className="flex flex-col justify-between rounded-lg border border-zinc-700 bg-neutral-950/90 p-5 hover:border-zinc-400 transition-colors"
           >
             <div>
@@ -97,9 +99,10 @@ const FeaturedProjectsSection: React.FC = () => {
                 </span>
               </div>
 
-              <h3 className="text-lg sm:text-xl font-bold text-white mb-2">
-                {item.title}
-              </h3>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <h3 className="text-lg sm:text-xl font-bold text-white">{item.title}</h3>
+                <AskAboutButton topicId={`project-${item.index}`} />
+              </div>
 
               <p className="text-xs sm:text-sm text-gray-300 leading-relaxed mb-4">
                 {item.summary}

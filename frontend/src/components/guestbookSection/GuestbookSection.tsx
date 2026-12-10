@@ -1,8 +1,9 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { askAboutEvent, decodeQuestion, encodeQuestion, getChatTopic, questionBodyLimit } from "../../data/chatTopics";
 import { useComments } from "../../hooks/usePortfolioData";
 import { GuestComment } from "../../types/vesselTypes";
 
-const field = "min-w-0 rounded border border-zinc-700 bg-neutral-900 px-3 py-2 text-base text-white focus:border-sky-500 focus:outline-none";
+const field = "min-w-0 rounded border border-zinc-700 bg-neutral-900 h-11 px-2 text-base sm:px-3 text-white focus:border-sky-500 focus:outline-none";
 
 function guestNameColor(name: string) {
   let hash = 2166136261;
@@ -52,11 +53,15 @@ function groupThreads(comments: GuestComment[]) {
 }
 
 function ChatMessage({ comment, onReply }: { comment: GuestComment; onReply: (message: GuestComment) => void }) {
+  const { topic, text } = decodeQuestion(comment.message);
   return (
     <article id={`chat-message-${comment.id}`} className="grid min-w-0 gap-y-1 px-2 py-2.5 sm:px-4">
+      {topic && <a href={topic.href} className="w-fit max-w-full break-words text-xs font-medium text-sky-300 underline">
+        About: {topic.label}
+      </a>}
       <div className="min-w-0 text-base leading-6">
         <ChatName name={comment.author} owner={comment.role === "owner"} />
-        {" "}<p className="inline whitespace-pre-wrap break-words text-slate-100">{comment.message}</p>
+        {" "}<p className="inline whitespace-pre-wrap break-words text-slate-100">{text}</p>
       </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-400 sm:text-sm">
         <time dateTime={comment.created_at}>{comment.created_at.slice(0, 16).replace("T", " ")} UTC</time>
@@ -73,6 +78,10 @@ const GuestbookSection: React.FC = () => {
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState("");
   const [reply, setReply] = useState<GuestComment | null>(null);
+  const [topicId, setTopicId] = useState<string | null>(null);
+  const questionTopic = getChatTopic(topicId);
+  const bodyLimit = questionBodyLimit(topicId);
+  const tooLong = message.trim().length > bodyLimit;
   const [openThreads, setOpenThreads] = useState<Set<number>>(() => new Set());
   const { roots, replies, rootById } = useMemo(() => groupThreads(comments), [comments]);
   const postedReplyId = useRef<number | null>(null);
@@ -80,12 +89,30 @@ const GuestbookSection: React.FC = () => {
   const [submitStatus, setSubmitStatus] = useState("");
   const section = useRef<HTMLElement>(null);
   const messages = useRef<HTMLDivElement>(null);
-  const composer = useRef<HTMLTextAreaElement>(null);
+  const composer = useRef<HTMLInputElement>(null);
   const atBottom = useRef(true);
   const previousHeight = useRef<{ height: number; top: number } | null>(null);
 
   useLayoutEffect(() => {
-    if (window.location.hash === "#public-chat") section.current?.scrollIntoView?.();
+    function openQuestion(id: string) {
+      if (!getChatTopic(id)) return;
+      setReply(null);
+      setTopicId(id);
+      setSubmitStatus("");
+      composer.current?.focus();
+    }
+
+    function onAskAbout(event: Event) {
+      if (event instanceof CustomEvent && typeof event.detail === "string") openQuestion(event.detail);
+    }
+
+    if (window.location.hash === "#public-chat") {
+      section.current?.scrollIntoView?.();
+      const id = new URLSearchParams(window.location.search).get("about");
+      if (id) openQuestion(id);
+    }
+    window.addEventListener(askAboutEvent, onAskAbout);
+    return () => window.removeEventListener(askAboutEvent, onAskAbout);
   }, []);
 
   useLayoutEffect(() => {
@@ -112,13 +139,14 @@ const GuestbookSection: React.FC = () => {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (submitting || message.trim().length < 2) return;
+    if (submitting || tooLong || message.trim().length < 2) return;
     setSubmitting(true);
     setSubmitStatus("");
     try {
-      const posted = await submitComment({ author: author.trim() || "Guest", message: message.trim(), website, replyTo: reply?.id ?? null });
+      const posted = await submitComment({ author: author.trim() || "Guest", message: encodeQuestion(message.trim(), topicId), website, replyTo: reply?.id ?? null });
       setMessage("");
       setReply(null);
+      setTopicId(null);
       if (posted && reply) {
         const root = rootById.get(reply.id) ?? reply.id;
         postedReplyId.current = posted.id;
@@ -136,6 +164,7 @@ const GuestbookSection: React.FC = () => {
   }
 
   function chooseReply(comment: GuestComment) {
+    setTopicId(null);
     setReply(comment);
     composer.current?.focus();
   }
@@ -192,12 +221,18 @@ const GuestbookSection: React.FC = () => {
 
           <form onSubmit={handleSubmit} className="mt-4 space-y-2">
             {reply && <div className="flex items-center gap-3 text-sm text-sky-300"><span>@{reply.author}</span><button type="button" onClick={() => setReply(null)} className="underline">Cancel reply</button></div>}
-            <input aria-label="Your name" value={author} onChange={(e) => setAuthor(e.target.value)} maxLength={40} placeholder="Your name (optional)" className={`w-full sm:max-w-xs ${field}`} />
+            {questionTopic && <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-sky-300">
+              <a id="question-context" href={questionTopic.href} className="break-words underline">About: {questionTopic.label}</a>
+              <button type="button" onClick={() => { setTopicId(null); composer.current?.focus(); }} className="underline">Clear topic</button>
+            </div>}
             <input type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} className="hidden" aria-hidden="true" />
-            <div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
-              <textarea aria-label="Message" ref={composer} rows={2} maxLength={400} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Write a message…" className={`w-full resize-y ${field}`} />
-              <button type="submit" disabled={submitting || message.trim().length < 2} className="min-h-11 justify-self-end rounded bg-sky-700 px-5 py-2 text-sm text-white hover:bg-sky-600 disabled:opacity-50">{submitting ? "Posting…" : "Post"}</button>
+            <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] items-center gap-2">
+              <input aria-label="Your name" value={author} onChange={(e) => setAuthor(e.target.value)} maxLength={40} placeholder="Name" className={field} />
+              <input aria-label="Message" aria-describedby={questionTopic ? "question-context" : undefined} ref={composer} maxLength={bodyLimit} value={message}
+                onChange={(e) => setMessage(e.target.value)} placeholder={questionTopic ? "Ask a question…" : "Write a message…"} className={field} />
+              <button type="submit" disabled={submitting || tooLong || message.trim().length < 2} className="h-11 rounded bg-sky-700 px-2 text-sm text-white hover:bg-sky-600 disabled:opacity-50 sm:px-4">{submitting ? "Posting…" : "Post"}</button>
             </div>
+            {tooLong && <p role="alert" className="text-xs text-rose-300">Shorten the message to {bodyLimit} characters for this topic.</p>}
             <p role="status" className="text-xs text-sky-300">{submitStatus}</p>
           </form>
         </div>

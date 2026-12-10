@@ -5,6 +5,7 @@ import NavigationStatus from "./NavigationalStatus";
 import TimeAgo from "./TimeAgo";
 import FormattedDate from "./FormattedDate";
 import { ChevronDownIcon, ArrowTopRightOnSquareIcon } from "@heroicons/react/24/solid";
+import AskAboutButton from "../guestbookSection/AskAboutButton";
 import { Vessel } from "../../types/vesselTypes";
 
 interface VesselCardProps {
@@ -44,6 +45,7 @@ const VesselCard: React.FC<VesselCardProps> = ({
 
   return (
     <article
+      id={`vessel-${vessel.imoNumber}`}
       ref={cardRef}
       onClick={() => onSelect(vessel)}
       onPointerLeave={(event) => {
@@ -87,23 +89,26 @@ const VesselCard: React.FC<VesselCardProps> = ({
             </div>
           </div>
 
-          <span
-            className={`text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded shrink-0 ${
-              isRetired
-                ? "bg-rose-950 text-rose-300 border border-rose-700/80"
+          <div className="flex shrink-0 items-center gap-1">
+            <span
+              className={`text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded shrink-0 ${
+                isRetired
+                  ? "bg-rose-950 text-rose-300 border border-rose-700/80"
+                  : pos
+                  ? "bg-emerald-950 text-emerald-300 border border-emerald-700/70"
+                  : "bg-zinc-800 text-zinc-300 border border-zinc-700"
+              }`}
+            >
+              {isRetired
+                ? vessel.lifecycleStatus === "scrapped"
+                  ? "Scrapped"
+                  : "Decommissioned"
                 : pos
-                ? "bg-emerald-950 text-emerald-300 border border-emerald-700/70"
-                : "bg-zinc-800 text-zinc-300 border border-zinc-700"
-            }`}
-          >
-            {isRetired
-              ? vessel.lifecycleStatus === "scrapped"
-                ? "Scrapped"
-                : "Decommissioned"
-              : pos
-              ? "Live AIS"
-              : "No Fix"}
-          </span>
+                ? "Live AIS"
+                : "No Fix"}
+            </span>
+            <AskAboutButton topicId={`vessel-${vessel.imoNumber}`} />
+          </div>
         </div>
 
         <div className="relative h-44 overflow-hidden bg-black">
