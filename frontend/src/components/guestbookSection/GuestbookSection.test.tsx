@@ -24,7 +24,8 @@ test("guests can load history and reply; only a verified owner posts with the ba
   });
   global.fetch = mockFetch as typeof fetch;
   try {
-    render(<GuestbookSection />);
+    const publicPage = render(<GuestbookSection />);
+    expect(screen.queryByRole("form", {name: "Owner sign-in"})).not.toBeInTheDocument();
     expect(await screen.findByText("A public question")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", {name: "Load older messages"}));
     expect(await screen.findByText("Historical post")).toBeInTheDocument();
@@ -37,7 +38,11 @@ test("guests can load history and reply; only a verified owner posts with the ba
     expect(within(screen.getByText("Reply to Visitor").closest("article")!).getByText("Guest reply")).toBeInTheDocument();
     expect(screen.queryByText("Site owner", {exact: true})).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", {name: "Owner sign-in"}));
+    publicPage.unmount();
+    window.history.replaceState({}, "", "/?owner=1#public-chat");
+    render(<GuestbookSection />);
+    expect(screen.getByRole("form", {name: "Owner sign-in"})).toBeInTheDocument();
+    expect(screen.queryByText("Oleksii · Site owner")).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Owner access token"), {target: {value: "private-test-token"}});
     fireEvent.click(screen.getByRole("button", {name: "Sign in"}));
     expect(await screen.findByText("Oleksii · Site owner")).toBeInTheDocument();
@@ -54,6 +59,7 @@ test("guests can load history and reply; only a verified owner posts with the ba
     fireEvent.click(screen.getByRole("button", {name: "Sign out"}));
     expect(screen.getByRole("textbox", {name: "Your name"})).toBeInTheDocument();
   } finally {
+    window.history.replaceState({}, "", "/");
     global.fetch = initialFetch;
   }
 });

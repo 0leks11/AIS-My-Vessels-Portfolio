@@ -13,14 +13,20 @@ const GuestbookSection: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState("");
   const [ownerToken, setOwnerToken] = useState("");
-  const [showLogin, setShowLogin] = useState(false);
+  // This URL only shows the form; the API still verifies the owner token.
+  const ownerEntry = new URLSearchParams(window.location.search).get("owner") === "1";
   const [loginValue, setLoginValue] = useState("");
   const [loginError, setLoginError] = useState("");
   const [signingIn, setSigningIn] = useState(false);
+  const section = useRef<HTMLElement>(null);
   const messages = useRef<HTMLDivElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
   const atBottom = useRef(true);
   const previousHeight = useRef<{ height: number; top: number } | null>(null);
+
+  useLayoutEffect(() => {
+    if (ownerEntry && window.location.hash === "#public-chat") section.current?.scrollIntoView?.();
+  }, [ownerEntry]);
 
   useLayoutEffect(() => {
     const box = messages.current;
@@ -43,7 +49,6 @@ const GuestbookSection: React.FC = () => {
       // In memory only. Never store an owner credential in browser storage.
       setOwnerToken(loginValue.trim());
       setLoginValue("");
-      setShowLogin(false);
     } catch (err) {
       setLoginError(err instanceof Error ? err.message : "Sign-in failed.");
     } finally {
@@ -79,7 +84,7 @@ const GuestbookSection: React.FC = () => {
   }
 
   return (
-    <section id="public-chat" aria-labelledby="chat-title" className="max-w-5xl mx-auto p-4 sm:p-6 md:p-8 bg-black text-white">
+    <section ref={section} id="public-chat" aria-labelledby="chat-title" className="max-w-5xl mx-auto p-4 sm:p-6 md:p-8 bg-black text-white">
       <div className="rounded-lg border border-zinc-700 bg-neutral-950 p-4 sm:p-6 shadow-md">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="chat-title" className="text-2xl font-bold">Public Chat</h2>
@@ -88,12 +93,11 @@ const GuestbookSection: React.FC = () => {
               <span className="text-amber-300 font-semibold">Oleksii · Site owner</span>
               <button type="button" onClick={() => { setOwnerToken(""); setLoginError(""); }} className="text-zinc-300 underline">Sign out</button>
             </div>
-          ) : (
-            <button type="button" aria-expanded={showLogin} onClick={() => { setShowLogin(!showLogin); setLoginValue(""); setLoginError(""); }} className="text-xs text-zinc-300 underline">Owner sign-in</button>
-          )}
+          ) : null}
         </div>
         <p className="mt-1 mb-4 text-sm text-gray-400">Leave a message or reply to someone. Everyone can read this chat.</p>
-        {showLogin && !ownerToken && <form onSubmit={signIn} className="mb-4 flex flex-wrap items-center gap-2">
+        {ownerEntry && !ownerToken && <form onSubmit={signIn} aria-label="Owner sign-in" className="mb-4 flex flex-wrap items-center gap-2">
+          <span className="basis-full text-sm font-semibold text-amber-300">Owner sign-in</span>
           <input aria-label="Owner access token" type="password" autoComplete="off" value={loginValue} onChange={(e) => setLoginValue(e.target.value)} placeholder="Owner access token" className={field} />
           <button type="submit" disabled={signingIn || !loginValue.trim()} className="rounded border border-zinc-600 px-3 py-2 text-sm disabled:opacity-50">Sign in</button>
           {loginError && <p role="alert" className="basis-full text-sm text-rose-300">{loginError}</p>}
