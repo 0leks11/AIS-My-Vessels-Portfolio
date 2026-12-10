@@ -156,7 +156,7 @@ const GuestbookSection: React.FC = () => {
   }
 
   return (
-    <section ref={section} id="public-chat" aria-labelledby="chat-title" className="mx-auto w-full max-w-5xl p-3 sm:p-6 md:p-8 bg-black text-white">
+    <section ref={section} id="public-chat" aria-labelledby="chat-title" className="mx-auto w-full max-w-5xl p-6 md:p-8 bg-black text-white">
       <div className="rounded-lg border border-zinc-700 bg-neutral-950 p-3 sm:p-5 lg:p-7 shadow-md">
         <h2 id="chat-title" className="text-xl font-bold sm:text-2xl lg:text-3xl">Public Chat</h2>
         <p className="mt-1 mb-4 text-sm text-gray-400">Leave a message or reply to someone. Everyone can read this chat.</p>
