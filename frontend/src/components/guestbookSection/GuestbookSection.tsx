@@ -53,12 +53,12 @@ function groupThreads(comments: GuestComment[]) {
 
 function ChatMessage({ comment, onReply }: { comment: GuestComment; onReply: (message: GuestComment) => void }) {
   return (
-    <article id={`chat-message-${comment.id}`} className="grid min-w-0 gap-y-1 px-2 py-2.5 sm:px-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-baseline xl:gap-x-8">
+    <article id={`chat-message-${comment.id}`} className="grid min-w-0 gap-y-1 px-2 py-2.5 sm:px-4">
       <div className="min-w-0 text-base leading-6">
         <ChatName name={comment.author} owner={comment.role === "owner"} />
         {" "}<p className="inline whitespace-pre-wrap break-words text-slate-100">{comment.message}</p>
       </div>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-400 sm:text-sm xl:justify-end">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-400 sm:text-sm">
         <time dateTime={comment.created_at}>{comment.created_at.slice(0, 16).replace("T", " ")} UTC</time>
         {comment.role !== "owner" && comment.country && comment.country !== "XX" && <span className="text-sky-300">{comment.country}</span>}
         <button type="button" onClick={() => onReply(comment)} className="rounded px-1 py-1 text-sky-300 hover:underline focus-visible:outline focus-visible:outline-sky-400" aria-label={`Reply to ${comment.author}`}>Reply</button>
@@ -156,49 +156,51 @@ const GuestbookSection: React.FC = () => {
   }
 
   return (
-    <section ref={section} id="public-chat" aria-labelledby="chat-title" className="mx-auto w-full max-w-screen-2xl px-0 py-4 sm:px-3 lg:px-6 lg:py-8 bg-black text-white">
+    <section ref={section} id="public-chat" aria-labelledby="chat-title" className="mx-auto w-full max-w-5xl p-3 sm:p-6 md:p-8 bg-black text-white">
       <div className="rounded-lg border border-zinc-700 bg-neutral-950 p-3 sm:p-5 lg:p-7 shadow-md">
         <h2 id="chat-title" className="text-xl font-bold sm:text-2xl lg:text-3xl">Public Chat</h2>
         <p className="mt-1 mb-4 text-sm text-gray-400">Leave a message or reply to someone. Everyone can read this chat.</p>
 
-        <div ref={messages} tabIndex={0} aria-label="Chat history" style={{ overflowAnchor: "none" }} className="min-h-28 max-h-[min(29svh,18rem)] overflow-y-auto rounded bg-neutral-900 p-1 sm:max-h-[min(32svh,22rem)] sm:p-2 lg:max-h-[min(36svh,28rem)] focus:outline-sky-500"
-          onScroll={(e) => { const box = e.currentTarget; atBottom.current = box.scrollHeight - box.scrollTop - box.clientHeight < 45; }}>
-          {hasMore && <button type="button" onClick={older} disabled={loadingOlder} className="w-full text-center py-2 text-sm text-sky-300">{loadingOlder ? "Loading…" : "Load older messages"}</button>}
-          {loading && !comments.length && <p className="text-sm text-zinc-400">Loading chat…</p>}
-          {!loading && !error && !comments.length && <p className="text-sm text-zinc-400">No messages yet. Say hello!</p>}
-          {error && <div className="flex gap-3 text-sm"><span className="text-rose-300">{error}</span><button type="button" onClick={reload} className="text-sky-300 underline">Retry</button></div>}
-          {roots.map((comment) => {
-            const thread = replies.get(comment.id) ?? [];
-            const expanded = openThreads.has(comment.id);
-            return (
-              <div key={comment.id}>
-                <ChatMessage comment={comment} onReply={chooseReply} />
-                {thread.length > 0 && (
-                  <div className="ml-2 px-2 pb-2 sm:ml-6 sm:px-3 lg:ml-8">
-                    <button type="button" aria-expanded={expanded} aria-controls={`chat-replies-${comment.id}`}
-                      onClick={() => toggleThread(comment.id)} className="text-xs font-semibold text-zinc-300 hover:text-sky-300">
-                      {expanded ? "Hide replies" : `View replies (${thread.length})`}
-                    </button>
-                    <div id={`chat-replies-${comment.id}`} hidden={!expanded}>
-                      {expanded && thread.map((response) => <ChatMessage key={response.id} comment={response} onReply={chooseReply} />)}
+        <div className="mx-auto w-full max-w-xl">
+          <div ref={messages} tabIndex={0} aria-label="Chat history" style={{ overflowAnchor: "none" }} className="min-h-28 max-h-[min(29svh,18rem)] overflow-y-auto rounded bg-neutral-900 p-1 sm:max-h-[min(32svh,22rem)] sm:p-2 lg:max-h-[min(36svh,28rem)] focus:outline-sky-500"
+            onScroll={(e) => { const box = e.currentTarget; atBottom.current = box.scrollHeight - box.scrollTop - box.clientHeight < 45; }}>
+            {hasMore && <button type="button" onClick={older} disabled={loadingOlder} className="w-full text-center py-2 text-sm text-sky-300">{loadingOlder ? "Loading…" : "Load older messages"}</button>}
+            {loading && !comments.length && <p className="text-sm text-zinc-400">Loading chat…</p>}
+            {!loading && !error && !comments.length && <p className="text-sm text-zinc-400">No messages yet. Say hello!</p>}
+            {error && <div className="flex gap-3 text-sm"><span className="text-rose-300">{error}</span><button type="button" onClick={reload} className="text-sky-300 underline">Retry</button></div>}
+            {roots.map((comment) => {
+              const thread = replies.get(comment.id) ?? [];
+              const expanded = openThreads.has(comment.id);
+              return (
+                <div key={comment.id}>
+                  <ChatMessage comment={comment} onReply={chooseReply} />
+                  {thread.length > 0 && (
+                    <div className="ml-2 px-2 pb-2 sm:ml-6 sm:px-3 lg:ml-8">
+                      <button type="button" aria-expanded={expanded} aria-controls={`chat-replies-${comment.id}`}
+                        onClick={() => toggleThread(comment.id)} className="text-xs font-semibold text-zinc-300 hover:text-sky-300">
+                        {expanded ? "Hide replies" : `View replies (${thread.length})`}
+                      </button>
+                      <div id={`chat-replies-${comment.id}`} hidden={!expanded}>
+                        {expanded && thread.map((response) => <ChatMessage key={response.id} comment={response} onReply={chooseReply} />)}
+                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        <form onSubmit={handleSubmit} className="mt-4 space-y-2">
-          {reply && <div className="flex items-center gap-3 text-sm text-sky-300"><span>@{reply.author}</span><button type="button" onClick={() => setReply(null)} className="underline">Cancel reply</button></div>}
-          <input aria-label="Your name" value={author} onChange={(e) => setAuthor(e.target.value)} maxLength={40} placeholder="Your name (optional)" className={`w-full sm:max-w-xs ${field}`} />
-          <input type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} className="hidden" aria-hidden="true" />
-          <div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
-            <textarea aria-label="Message" ref={composer} rows={2} maxLength={400} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Write a message…" className={`w-full resize-y ${field}`} />
-            <button type="submit" disabled={submitting || message.trim().length < 2} className="min-h-11 justify-self-end rounded bg-sky-700 px-5 py-2 text-sm text-white hover:bg-sky-600 disabled:opacity-50">{submitting ? "Posting…" : "Post"}</button>
+                  )}
+                </div>
+              );
+            })}
           </div>
-          <p role="status" className="text-xs text-sky-300">{submitStatus}</p>
-        </form>
+
+          <form onSubmit={handleSubmit} className="mt-4 space-y-2">
+            {reply && <div className="flex items-center gap-3 text-sm text-sky-300"><span>@{reply.author}</span><button type="button" onClick={() => setReply(null)} className="underline">Cancel reply</button></div>}
+            <input aria-label="Your name" value={author} onChange={(e) => setAuthor(e.target.value)} maxLength={40} placeholder="Your name (optional)" className={`w-full sm:max-w-xs ${field}`} />
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} className="hidden" aria-hidden="true" />
+            <div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+              <textarea aria-label="Message" ref={composer} rows={2} maxLength={400} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Write a message…" className={`w-full resize-y ${field}`} />
+              <button type="submit" disabled={submitting || message.trim().length < 2} className="min-h-11 justify-self-end rounded bg-sky-700 px-5 py-2 text-sm text-white hover:bg-sky-600 disabled:opacity-50">{submitting ? "Posting…" : "Post"}</button>
+            </div>
+            <p role="status" className="text-xs text-sky-300">{submitStatus}</p>
+          </form>
+        </div>
       </div>
     </section>
   );
