@@ -74,6 +74,9 @@ export interface GuestComment {
   author: string;
   message: string;
   country?: string | null;
+  role?: "guest" | "owner";
+  reply_to?: number | null;
+  reply_author?: string | null;
   created_at: string;
 }
 

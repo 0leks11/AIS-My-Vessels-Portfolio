@@ -60,8 +60,36 @@ async function sha256Hex(input) {
     .join("");
 }
 
+const OWNER_NAME = "Oleksii";
+const PUBLIC_CHAT = "https://oleksii-kozyrev-portfolio.ak-kozyrev01.workers.dev/#public-chat";
+
+async function notifyChatOwner(env, isReply) {
+  const token = env.TELEGRAM_BOT_TOKEN || "";
+  const chatId = env.TELEGRAM_OWNER_CHAT_ID || "";
+  if (!/^\d+:[\w-]+$/.test(token) || !/^[1-9]\d{0,15}$/.test(chatId)) return;
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(8000),
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: `${isReply ? "Новый ответ" : "Новое сообщение"} в чате портфолио.
+${PUBLIC_CHAT}`,
+        link_preview_options: { is_disabled: true },
+      }),
+    });
+    if (!response.ok) console.warn("Portfolio chat notification rejected", response.status);
+  } catch {
+    console.warn("Portfolio chat notification unavailable");
+  }
+}
+
 async function isAdminAuthorized(request, env) {
-  const expected = env.ADMIN_STATS_TOKEN;
+  return authorizeBearer(request, env.ADMIN_STATS_TOKEN);
+}
+
+async function authorizeBearer(request, expected) {
   if (!expected) return { ok: false, status: 503, error: "Admin auth not configured" };
   const auth = request.headers.get("Authorization") || "";
   const match = auth.match(/^Bearer\s+(.+)$/i);
@@ -416,7 +444,7 @@ async function getOrRefreshGithubSummary(env) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders(request) });
     }
@@ -587,14 +615,33 @@ export default {
     }
 
     if (request.method === "GET" && path === "/api/comments") {
-      const { results } = await env.DB.prepare(
-        `SELECT id, author, message, country, created_at
-         FROM comments ORDER BY id DESC LIMIT 50`
-      ).all();
-      return jsonResponse(request, { comments: results || [] });
+      const before = url.searchParams.get("before");
+      if (before !== null && (!/^\d+$/.test(before) || !Number.isSafeInteger(Number(before)) || Number(before) < 1)) {
+        return jsonResponse(request, { error: "Invalid history cursor" }, 400);
+      }
+      const select = `SELECT c.id, c.author, c.message, c.country, c.created_at,
+        c.role, c.reply_to, p.author AS reply_author
+        FROM comments c LEFT JOIN comments p ON c.reply_to = p.id`;
+      const sql = `${select} ${before === null ? "" : "WHERE c.id < ?"} ORDER BY c.id DESC LIMIT 51`;
+      const statement = env.DB.prepare(sql);
+      const { results = [] } = await (before === null ? statement : statement.bind(Number(before))).all();
+      const comments = results.slice(0, 50);
+      return jsonResponse(request, { comments, next_before: results.length > 50 ? comments.at(-1).id : null });
     }
 
-    if (request.method === "POST" && path === "/api/comments") {
+    if (request.method === "GET" && path === "/api/chat/owner") {
+      const auth = await authorizeBearer(request, env.OWNER_CHAT_TOKEN);
+      return jsonResponse(request,
+        auth.ok ? { author: OWNER_NAME, role: "owner" } : { error: auth.error },
+        auth.ok ? 200 : auth.status, { "Cache-Control": "no-store" });
+    }
+
+    const ownerPost = path === "/api/chat/owner";
+    if (request.method === "POST" && (path === "/api/comments" || ownerPost)) {
+      if (ownerPost) {
+        const auth = await authorizeBearer(request, env.OWNER_CHAT_TOKEN);
+        if (!auth.ok) return jsonResponse(request, { error: auth.error }, auth.status);
+      }
       const body = await request.json().catch(() => null);
       if (!body || typeof body !== "object") {
         return jsonResponse(request, { error: "Invalid request payload" }, 400);
@@ -605,7 +652,7 @@ export default {
         return jsonResponse(request, { ok: true }, 201);
       }
 
-      if (env.TURNSTILE_SECRET_KEY) {
+      if (!ownerPost && env.TURNSTILE_SECRET_KEY) {
         const token = typeof body.turnstileToken === "string" ? body.turnstileToken : "";
         if (!token) {
           return jsonResponse(request, { error: "Verification required" }, 400);
@@ -625,7 +672,7 @@ export default {
         }
       }
 
-      const author = sanitizeText(body.author || "Guest", 40) || "Guest";
+      const author = ownerPost ? OWNER_NAME : sanitizeText(body.author || "Guest", 40) || "Guest";
       const message = sanitizeText(body.message || "", 400, true);
       if (message.length < 2) {
         return jsonResponse(
@@ -635,39 +682,46 @@ export default {
         );
       }
 
-      const ip = request.headers.get("CF-Connecting-IP") || "0.0.0.0";
-      const ipHash = await sha256Hex(`${ip}:${env.IP_HASH_SALT || "default-salt"}`);
-      const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-
-      const recent = await env.DB.prepare(
-        "SELECT COUNT(*) AS cnt FROM comments WHERE ip_hash = ? AND created_at >= ?"
-      )
-        .bind(ipHash, hourAgo)
-        .first();
-
-      if ((recent?.cnt || 0) >= 3) {
-        return jsonResponse(
-          request,
-          { error: "Rate limit: max 3 comments per hour" },
-          429
-        );
+      const replyTo = body.replyTo ?? null;
+      if (replyTo !== null && (!Number.isSafeInteger(replyTo) || replyTo < 1)) {
+        return jsonResponse(request, { error: "Invalid reply target" }, 400);
+      }
+      const parent = replyTo === null ? null : await env.DB.prepare(
+        "SELECT id, author FROM comments WHERE id = ?"
+      ).bind(replyTo).first();
+      if (replyTo !== null && !parent) {
+        return jsonResponse(request, { error: "That message is no longer available" }, 404);
       }
 
-      const country = sanitizeText(request.cf?.country || "XX", 8);
+      const role = ownerPost ? "owner" : "guest";
+      let ipHash = "owner";
+      if (!ownerPost) {
+        const ip = request.headers.get("CF-Connecting-IP") || "0.0.0.0";
+        ipHash = await sha256Hex(`${ip}:${env.IP_HASH_SALT || "default-salt"}`);
+      }
+      const country = ownerPost ? null : sanitizeText(request.cf?.country || "XX", 8);
       const createdAt = new Date().toISOString();
-
-      const insertRes = await env.DB.prepare(
-        `INSERT INTO comments (author, message, country, ip_hash, created_at)
-         VALUES (?, ?, ?, ?, ?)`
-      )
-        .bind(author, message, country, ipHash, createdAt)
-        .run();
+      const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+      // Check the guest limit in the same write so simultaneous posts cannot bypass it.
+      const insertSql = `INSERT INTO comments (author, message, country, ip_hash, created_at, role, reply_to)
+        SELECT ?, ?, ?, ?, ?, ?, ?
+        WHERE ? = 'owner' OR (SELECT COUNT(*) FROM comments WHERE ip_hash = ? AND created_at >= ?) < 3`;
+      const inserted = await env.DB.prepare(insertSql).bind(
+        author, message, country, ipHash, createdAt, role, replyTo, role, ipHash, hourAgo
+      ).run();
+      if (!inserted.meta?.changes) {
+        return jsonResponse(request, { error: "Rate limit: max 3 messages per hour" }, 429);
+      }
+      if (!ownerPost) ctx.waitUntil(notifyChatOwner(env, replyTo !== null));
 
       return jsonResponse(
         request,
         {
           comment: {
-            id: insertRes.meta?.last_row_id,
+            id: inserted.meta.last_row_id,
+            role,
+            reply_to: replyTo,
+            reply_author: parent?.author ?? null,
             author,
             message,
             country,

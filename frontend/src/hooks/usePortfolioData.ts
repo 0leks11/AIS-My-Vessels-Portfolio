@@ -131,48 +131,84 @@ export function useGithubSummary() {
   return { profile, loading };
 }
 
+const CHAT_URL = `${API_BASE_URL}/api/comments`;
+const OWNER_URL = `${API_BASE_URL}/api/chat/owner`;
+
+export async function verifyChatOwner(token: string) {
+  const response = await fetch(OWNER_URL, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+  if (!response.ok) throw new Error(response.status === 503 ? "Owner sign-in is not configured yet." : "Could not sign in with that access token.");
+  const profile = await response.json();
+  if (profile.role !== "owner") throw new Error("Could not verify the owner profile.");
+}
+
+function mergeComments(old: GuestComment[], fresh: GuestComment[]) {
+  const byId = new Map(old.map((comment) => [comment.id, comment]));
+  fresh.forEach((comment) => byId.set(comment.id, comment));
+  return Array.from(byId.values()).sort((a, b) => a.id - b.id);
+}
+
 export function useComments() {
   const [comments, setComments] = useState<GuestComment[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [cursor, setCursor] = useState<number | null | undefined>(undefined);
+  const [loading, setLoading] = useState(true);
+  const [loadingOlder, setLoadingOlder] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const loadComments = useCallback(async () => {
-    setLoading(true);
+  const loadComments = useCallback(async (before?: number, signal?: AbortSignal) => {
+    if (before !== undefined) setLoadingOlder(true);
     try {
-      const res = await fetch(`${API_BASE_URL}/api/comments`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const res = await fetch(before === undefined ? CHAT_URL : `${CHAT_URL}?before=${before}`, { signal, cache: "no-store" });
+      if (!res.ok) throw new Error(`Could not load chat (HTTP ${res.status}).`);
       const data = await res.json();
-      setComments(Array.isArray(data.comments) ? data.comments : []);
+      const entries = Array.isArray(data.comments) ? data.comments : [];
+      setComments((old) => mergeComments(old, entries));
+      if (before === undefined) setCursor((old) => old === undefined ? (data.next_before ?? null) : old);
+      else setCursor(data.next_before ?? null);
       setError(null);
-    } catch (err: any) {
-      setError(err?.message || "Could not load comments");
+      return entries.length > 0;
+    } catch (err) {
+      if (!signal?.aborted) setError(err instanceof Error ? err.message : "Could not load chat.");
+      return false;
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) {
+        if (before === undefined) setLoading(false);
+        else setLoadingOlder(false);
+      }
     }
   }, []);
 
   useEffect(() => {
-    loadComments();
+    const controller = new AbortController();
+    let busy = false;
+    const poll = async () => {
+      if (busy || document.hidden) return;
+      busy = true;
+      try { await loadComments(undefined, controller.signal); } finally { busy = false; }
+    };
+    void poll();
+    const timer = window.setInterval(poll, 12000);
+    document.addEventListener("visibilitychange", poll);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", poll);
+      controller.abort();
+    };
   }, [loadComments]);
 
   const submitComment = useCallback(
-    async (payload: { author: string; message: string; website: string }) => {
-      const res = await fetch(`${API_BASE_URL}/api/comments`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+    async (payload: { author: string; message: string; website: string; replyTo: number | null }, token: string) => {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (token) headers.Authorization = `Bearer ${token}`;
+      const res = await fetch(token ? OWNER_URL : CHAT_URL, {
+        method: "POST", headers, body: JSON.stringify(payload),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error || `HTTP ${res.status}`);
-      }
-      if (data.comment) {
-        setComments((prev) => [data.comment, ...prev]);
-      }
-      return data.comment;
-    },
-    []
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      if (data.comment) setComments((prev) => mergeComments(prev, [data.comment]));
+      return data.comment as GuestComment | undefined;
+    }, []
   );
 
-  return { comments, loading, error, submitComment, reload: loadComments };
+  return { comments, loading, loadingOlder, error, submitComment, hasMore: typeof cursor === "number",
+    reload: () => loadComments(), loadOlder: () => typeof cursor === "number" ? loadComments(cursor) : Promise.resolve(false) };
 }

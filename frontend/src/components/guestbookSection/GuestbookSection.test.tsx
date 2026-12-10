@@ -1,0 +1,59 @@
+import React from "react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import GuestbookSection from "./GuestbookSection";
+
+test("guests can load history and reply; only a verified owner posts with the badge", async () => {
+  const initialFetch = global.fetch;
+  const created_at = "2026-12-10T20:00:00.000Z";
+  const mockFetch = jest.fn(async (input: string, init?: RequestInit) => {
+    const url = new URL(input);
+    let data;
+    if (init?.method === "POST") {
+      const {author, message, replyTo} = JSON.parse(String(init.body));
+      const isOwner = url.pathname.endsWith("/owner");
+      data = {comment: {id: isOwner ? 6 : 5, created_at, author: isOwner ? "Oleksii" : author, role: isOwner ? "owner" : "guest",
+        message, reply_to: replyTo, reply_author: replyTo ? "Visitor" : null}};
+    } else if (url.pathname.endsWith("/owner")) {
+      data = {author: "Oleksii", role: "owner"};
+    } else if (url.searchParams.has("before")) {
+      data = {comments: [{id: 1, author: "Earlier visitor", message: "Historical post", created_at}], next_before: null};
+    } else {
+      data = {comments: [{id: 4, author: "Visitor", message: "A public question", created_at}], next_before: 4};
+    }
+    return {ok: true, json: async () => data} as Response;
+  });
+  global.fetch = mockFetch as typeof fetch;
+  try {
+    render(<GuestbookSection />);
+    expect(await screen.findByText("A public question")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", {name: "Load older messages"}));
+    expect(await screen.findByText("Historical post")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", {name: "Reply to Visitor"}));
+    expect(screen.getByText("Replying to Visitor")).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("textbox", {name: "Your name"}), {target: {value: "Oleksii"}});
+    fireEvent.change(screen.getByRole("textbox", {name: "Message"}), {target: {value: "Guest reply"}});
+    fireEvent.click(screen.getByRole("button", {name: "Post"}));
+    expect(await screen.findByText("Reply to Visitor")).toBeInTheDocument();
+    expect(within(screen.getByText("Reply to Visitor").closest("article")!).getByText("Guest reply")).toBeInTheDocument();
+    expect(screen.queryByText("Site owner", {exact: true})).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", {name: "Owner sign-in"}));
+    fireEvent.change(screen.getByLabelText("Owner access token"), {target: {value: "private-test-token"}});
+    fireEvent.click(screen.getByRole("button", {name: "Sign in"}));
+    expect(await screen.findByText("Oleksii · Site owner")).toBeInTheDocument();
+    expect(screen.queryByRole("textbox", {name: "Your name"})).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole("textbox", {name: "Message"}), {target: {value: "Official answer"}});
+    fireEvent.click(screen.getByRole("button", {name: "Post"}));
+    const ownerPost = (await screen.findByText("Site owner", {exact: true})).closest("article")!;
+    expect(within(ownerPost).getByText("Official answer")).toBeInTheDocument();
+    expect(within(ownerPost).getByText("Site owner")).toBeInTheDocument();
+    expect(mockFetch).toHaveBeenCalledWith(expect.stringMatching(/\/api\/chat\/owner$/), expect.objectContaining({
+      method: "POST",
+      headers: expect.objectContaining({Authorization: "Bearer private-test-token"}),
+    }));
+    fireEvent.click(screen.getByRole("button", {name: "Sign out"}));
+    expect(screen.getByRole("textbox", {name: "Your name"})).toBeInTheDocument();
+  } finally {
+    global.fetch = initialFetch;
+  }
+});
