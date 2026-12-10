@@ -4,6 +4,33 @@ import { GuestComment } from "../../types/vesselTypes";
 
 const field = "min-w-0 rounded border border-zinc-700 bg-neutral-900 px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none";
 
+function guestNameColor(name: string) {
+  let hash = 2166136261;
+  for (const char of name.trim().normalize("NFKC").toLowerCase()) {
+    hash = Math.imul(hash ^ (char.codePointAt(0) ?? 0), 16777619);
+  }
+  const hue = (hash >>> 0) % 360;
+  const channel = (n: number) => {
+    const k = (n + hue / 30) % 12;
+    return Math.round(255 * (0.77 - 0.1656 * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+  };
+  return `rgb(${channel(0)}, ${channel(8)}, ${channel(4)})`;
+}
+
+function ChatName({ name, owner = false }: { name: string; owner?: boolean }) {
+  return (
+    <span className="inline-flex min-w-0 items-center gap-1.5 font-semibold">
+      <span className={owner ? "text-amber-300 break-all" : "break-all"} style={owner ? undefined : { color: guestNameColor(name) }}>{name}</span>
+      {owner && (
+        <svg role="img" aria-label="Verified owner" viewBox="0 0 24 24" className="h-4 w-4 shrink-0">
+          <path fill="#0095f6" d="M12 1.8 14.7 4l3.5-.1 1 3.3 2.9 2-.8 3.4.8 3.4-2.9 2-1 3.3-3.5-.1L12 23.4l-2.7-2.2-3.5.1-1-3.3-2.9-2 .8-3.4-.8-3.4 2.9-2 1-3.3 3.5.1L12 1.8Z" />
+          <path d="m7.6 12.4 2.7 2.7 6-6.1" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        </svg>
+      )}
+    </span>
+  );
+}
+
 const GuestbookSection: React.FC = () => {
   const { comments, loading, loadingOlder, error, submitComment, hasMore, reload, loadOlder } = useComments();
   const [author, setAuthor] = useState("");
@@ -90,7 +117,7 @@ const GuestbookSection: React.FC = () => {
           <h2 id="chat-title" className="text-2xl font-bold">Public Chat</h2>
           {ownerToken ? (
             <div className="flex items-center gap-3 text-sm">
-              <span className="text-amber-300 font-semibold">Oleksii</span>
+              <ChatName name="Oleksii" owner />
               <button type="button" onClick={() => { setOwnerToken(""); setLoginError(""); }} className="text-zinc-300 underline">Sign out</button>
             </div>
           ) : null}
@@ -115,7 +142,7 @@ const GuestbookSection: React.FC = () => {
               <article key={c.id} id={`chat-message-${c.id}`} className="px-3 py-2">
                 <div className="mb-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-zinc-400">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className={`font-semibold ${owner ? "text-amber-300" : "text-slate-200"}`}>{c.author}</span>
+                    <ChatName name={c.author} owner={owner} />
                     {!owner && c.country && c.country !== "XX" && <span className="text-sky-300">{c.country}</span>}
                   </div>
                   <time dateTime={c.created_at}>{c.created_at.slice(0, 16).replace("T", " ")} UTC</time>

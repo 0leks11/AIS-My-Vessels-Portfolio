@@ -29,13 +29,18 @@ test("guests can load history and reply; only a verified owner gets the highligh
     expect(await screen.findByText("A public question")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", {name: "Load older messages"}));
     expect(await screen.findByText("Historical post")).toBeInTheDocument();
+    const visitorColor = screen.getByText("Visitor", {exact: true}).style.color;
+    expect(visitorColor).not.toBe("");
+    expect(screen.getByText("Earlier visitor", {exact: true}).style.color).not.toBe(visitorColor);
     fireEvent.click(screen.getByRole("button", {name: "Reply to Visitor"}));
     expect(screen.getByText("Replying to Visitor")).toBeInTheDocument();
     fireEvent.change(screen.getByRole("textbox", {name: "Your name"}), {target: {value: "Oleksii"}});
     fireEvent.change(screen.getByRole("textbox", {name: "Message"}), {target: {value: "Guest reply"}});
     fireEvent.click(screen.getByRole("button", {name: "Post"}));
     expect(await screen.findByText("Reply to Visitor")).toBeInTheDocument();
-    expect(within(screen.getByText("Reply to Visitor").closest("article")!).getByText("Guest reply")).toBeInTheDocument();
+    const guestPost = within(screen.getByText("Reply to Visitor").closest("article")!);
+    expect(guestPost.getByText("Guest reply")).toBeInTheDocument();
+    expect(guestPost.queryByRole("img", {name: "Verified owner"})).not.toBeInTheDocument();
     expect(screen.queryByText("Site owner", {exact: true})).not.toBeInTheDocument();
 
     publicPage.unmount();
@@ -51,6 +56,7 @@ test("guests can load history and reply; only a verified owner gets the highligh
     fireEvent.click(screen.getByRole("button", {name: "Post"}));
     const ownerPost = (await screen.findByText("Official answer", {selector: "article p"})).closest("article")!;
     expect(within(ownerPost).getByText("Oleksii")).toHaveClass("text-amber-300");
+    expect(within(ownerPost).getByRole("img", {name: "Verified owner"})).toBeInTheDocument();
     expect(screen.queryByText("Site owner", {exact: true})).not.toBeInTheDocument();
     expect(mockFetch).toHaveBeenCalledWith(expect.stringMatching(/\/api\/chat\/owner$/), expect.objectContaining({
       method: "POST",
