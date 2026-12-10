@@ -103,7 +103,7 @@ const GuestbookSection: React.FC = () => {
           {loginError && <p role="alert" className="basis-full text-sm text-rose-300">{loginError}</p>}
         </form>}
 
-        <div ref={messages} tabIndex={0} aria-label="Chat history" style={{ overflowAnchor: "none" }} className="min-h-28 max-h-[28rem] overflow-y-auto space-y-2 rounded border border-zinc-800 p-2 focus:outline-sky-500"
+        <div ref={messages} tabIndex={0} aria-label="Chat history" style={{ overflowAnchor: "none" }} className="min-h-28 max-h-[28rem] overflow-y-auto rounded bg-neutral-900 p-2 focus:outline-sky-500"
           onScroll={(e) => { const box = e.currentTarget; atBottom.current = box.scrollHeight - box.scrollTop - box.clientHeight < 45; }}>
           {hasMore && <button type="button" onClick={older} disabled={loadingOlder} className="w-full text-center py-2 text-sm text-sky-300">{loadingOlder ? "Loading…" : "Load older messages"}</button>}
           {loading && !comments.length && <p className="text-sm text-zinc-400">Loading chat…</p>}
@@ -112,7 +112,7 @@ const GuestbookSection: React.FC = () => {
           {comments.map((c) => {
             const owner = c.role === "owner";
             return (
-              <article key={c.id} id={`chat-message-${c.id}`} className="p-3 rounded border border-zinc-800 bg-neutral-900">
+              <article key={c.id} id={`chat-message-${c.id}`} className="px-3 py-2">
                 <div className="mb-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-zinc-400">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={`font-semibold ${owner ? "text-amber-300" : "text-slate-200"}`}>{c.author}</span>
