@@ -90,7 +90,7 @@ const GuestbookSection: React.FC = () => {
           <h2 id="chat-title" className="text-2xl font-bold">Public Chat</h2>
           {ownerToken ? (
             <div className="flex items-center gap-3 text-sm">
-              <span className="text-amber-300 font-semibold">Oleksii · Site owner</span>
+              <span className="text-amber-300 font-semibold">Oleksii</span>
               <button type="button" onClick={() => { setOwnerToken(""); setLoginError(""); }} className="text-zinc-300 underline">Sign out</button>
             </div>
           ) : null}
@@ -112,11 +112,10 @@ const GuestbookSection: React.FC = () => {
           {comments.map((c) => {
             const owner = c.role === "owner";
             return (
-              <article key={c.id} id={`chat-message-${c.id}`} className={`p-3 rounded border ${owner ? "border-amber-600/60 bg-amber-950/30" : "border-zinc-800 bg-neutral-900"}`}>
+              <article key={c.id} id={`chat-message-${c.id}`} className="p-3 rounded border border-zinc-800 bg-neutral-900">
                 <div className="mb-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-zinc-400">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={`font-semibold ${owner ? "text-amber-300" : "text-slate-200"}`}>{c.author}</span>
-                    {owner && <span className="rounded border border-amber-700 px-1 text-amber-200">Site owner</span>}
                     {!owner && c.country && c.country !== "XX" && <span className="text-sky-300">{c.country}</span>}
                   </div>
                   <time dateTime={c.created_at}>{c.created_at.slice(0, 16).replace("T", " ")} UTC</time>

@@ -2,7 +2,7 @@ import React from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import GuestbookSection from "./GuestbookSection";
 
-test("guests can load history and reply; only a verified owner posts with the badge", async () => {
+test("guests can load history and reply; only a verified owner gets the highlighted name", async () => {
   const initialFetch = global.fetch;
   const created_at = "2026-12-10T20:00:00.000Z";
   const mockFetch = jest.fn(async (input: string, init?: RequestInit) => {
@@ -42,16 +42,16 @@ test("guests can load history and reply; only a verified owner posts with the ba
     window.history.replaceState({}, "", "/?owner=1#public-chat");
     render(<GuestbookSection />);
     expect(screen.getByRole("form", {name: "Owner sign-in"})).toBeInTheDocument();
-    expect(screen.queryByText("Oleksii · Site owner")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", {name: "Sign out"})).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Owner access token"), {target: {value: "private-test-token"}});
     fireEvent.click(screen.getByRole("button", {name: "Sign in"}));
-    expect(await screen.findByText("Oleksii · Site owner")).toBeInTheDocument();
+    expect(await screen.findByRole("button", {name: "Sign out"})).toBeInTheDocument();
     expect(screen.queryByRole("textbox", {name: "Your name"})).not.toBeInTheDocument();
     fireEvent.change(screen.getByRole("textbox", {name: "Message"}), {target: {value: "Official answer"}});
     fireEvent.click(screen.getByRole("button", {name: "Post"}));
-    const ownerPost = (await screen.findByText("Site owner", {exact: true})).closest("article")!;
-    expect(within(ownerPost).getByText("Official answer")).toBeInTheDocument();
-    expect(within(ownerPost).getByText("Site owner")).toBeInTheDocument();
+    const ownerPost = (await screen.findByText("Official answer", {selector: "article p"})).closest("article")!;
+    expect(within(ownerPost).getByText("Oleksii")).toHaveClass("text-amber-300");
+    expect(screen.queryByText("Site owner", {exact: true})).not.toBeInTheDocument();
     expect(mockFetch).toHaveBeenCalledWith(expect.stringMatching(/\/api\/chat\/owner$/), expect.objectContaining({
       method: "POST",
       headers: expect.objectContaining({Authorization: "Bearer private-test-token"}),
