@@ -132,14 +132,6 @@ export function useGithubSummary() {
 }
 
 const CHAT_URL = `${API_BASE_URL}/api/comments`;
-const OWNER_URL = `${API_BASE_URL}/api/chat/owner`;
-
-export async function verifyChatOwner(token: string) {
-  const response = await fetch(OWNER_URL, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
-  if (!response.ok) throw new Error(response.status === 503 ? "Owner sign-in is not configured yet." : "Could not sign in with that access token.");
-  const profile = await response.json();
-  if (profile.role !== "owner") throw new Error("Could not verify the owner profile.");
-}
 
 function mergeComments(old: GuestComment[], fresh: GuestComment[]) {
   const byId = new Map(old.map((comment) => [comment.id, comment]));
@@ -196,11 +188,9 @@ export function useComments() {
   }, [loadComments]);
 
   const submitComment = useCallback(
-    async (payload: { author: string; message: string; website: string; replyTo: number | null }, token: string) => {
-      const headers: Record<string, string> = { "Content-Type": "application/json" };
-      if (token) headers.Authorization = `Bearer ${token}`;
-      const res = await fetch(token ? OWNER_URL : CHAT_URL, {
-        method: "POST", headers, body: JSON.stringify(payload),
+    async (payload: { author: string; message: string; website: string; replyTo: number | null }) => {
+      const res = await fetch(CHAT_URL, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);

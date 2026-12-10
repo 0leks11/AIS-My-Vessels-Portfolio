@@ -67,7 +67,7 @@ function ChatMessage({ comment, onReply }: { comment: GuestComment; onReply: (me
   );
 }
 
-const GuestbookSection: React.FC<{ ownerToken?: string; onSignOut?: () => void }> = ({ ownerToken = "", onSignOut }) => {
+const GuestbookSection: React.FC = () => {
   const { comments, loading, loadingOlder, error, submitComment, hasMore, reload, loadOlder } = useComments();
   const [author, setAuthor] = useState("");
   const [message, setMessage] = useState("");
@@ -116,7 +116,7 @@ const GuestbookSection: React.FC<{ ownerToken?: string; onSignOut?: () => void }
     setSubmitting(true);
     setSubmitStatus("");
     try {
-      const posted = await submitComment({ author: author.trim() || "Guest", message: message.trim(), website, replyTo: reply?.id ?? null }, ownerToken);
+      const posted = await submitComment({ author: author.trim() || "Guest", message: message.trim(), website, replyTo: reply?.id ?? null });
       setMessage("");
       setReply(null);
       if (posted && reply) {
@@ -158,15 +158,7 @@ const GuestbookSection: React.FC<{ ownerToken?: string; onSignOut?: () => void }
   return (
     <section ref={section} id="public-chat" aria-labelledby="chat-title" className="mx-auto w-full max-w-screen-2xl px-0 py-4 sm:px-3 lg:px-6 lg:py-8 bg-black text-white">
       <div className="rounded-lg border border-zinc-700 bg-neutral-950 p-3 sm:p-5 lg:p-7 shadow-md">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="chat-title" className="text-xl font-bold sm:text-2xl lg:text-3xl">Public Chat</h2>
-          {ownerToken ? (
-            <div className="flex items-center gap-3 text-sm">
-              <ChatName name="Oleksii" owner />
-              <button type="button" onClick={onSignOut} className="text-zinc-300 underline">Sign out</button>
-            </div>
-          ) : null}
-        </div>
+        <h2 id="chat-title" className="text-xl font-bold sm:text-2xl lg:text-3xl">Public Chat</h2>
         <p className="mt-1 mb-4 text-sm text-gray-400">Leave a message or reply to someone. Everyone can read this chat.</p>
 
         <div ref={messages} tabIndex={0} aria-label="Chat history" style={{ overflowAnchor: "none" }} className="min-h-28 max-h-[min(58svh,36rem)] overflow-y-auto rounded bg-neutral-900 p-1 sm:max-h-[min(64svh,44rem)] sm:p-2 lg:max-h-[min(72svh,56rem)] focus:outline-sky-500"
@@ -199,7 +191,7 @@ const GuestbookSection: React.FC<{ ownerToken?: string; onSignOut?: () => void }
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-2">
           {reply && <div className="flex items-center gap-3 text-sm text-sky-300"><span>@{reply.author}</span><button type="button" onClick={() => setReply(null)} className="underline">Cancel reply</button></div>}
-          {!ownerToken && <input aria-label="Your name" value={author} onChange={(e) => setAuthor(e.target.value)} maxLength={40} placeholder="Your name (optional)" className={`w-full sm:max-w-xs ${field}`} />}
+          <input aria-label="Your name" value={author} onChange={(e) => setAuthor(e.target.value)} maxLength={40} placeholder="Your name (optional)" className={`w-full sm:max-w-xs ${field}`} />
           <input type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} className="hidden" aria-hidden="true" />
           <div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
             <textarea aria-label="Message" ref={composer} rows={2} maxLength={400} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Write a message…" className={`w-full resize-y ${field}`} />

@@ -70,3 +70,16 @@ test("renders portfolio owner heading and key sections", async () => {
   expect(screen.getByText(/Public Chat/i)).toBeInTheDocument();
   await waitFor(() => expect((global as any).fetch).toHaveBeenCalled());
 });
+
+test("the old owner link opens the public chat without asking for a token", async () => {
+  window.history.replaceState({}, "", "/?owner=1#public-chat");
+  try {
+    render(<App />);
+    expect(await screen.findByText("No messages yet. Say hello!")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", {name: "Your name"})).toBeInTheDocument();
+    expect(screen.queryByRole("heading", {name: "Owner sign-in"})).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("Access token")).not.toBeInTheDocument();
+  } finally {
+    window.history.replaceState({}, "", "/");
+  }
+});
