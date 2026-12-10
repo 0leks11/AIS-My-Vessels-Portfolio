@@ -33,15 +33,19 @@ test("guests can load history and reply; only a verified owner gets the highligh
     expect(visitorColor).not.toBe("");
     expect(screen.getByText("Earlier visitor", {exact: true}).style.color).not.toBe(visitorColor);
     fireEvent.click(screen.getByRole("button", {name: "Reply to Visitor"}));
-    expect(screen.getByText("Replying to Visitor")).toBeInTheDocument();
+    expect(screen.getByText("@Visitor")).toBeInTheDocument();
     fireEvent.change(screen.getByRole("textbox", {name: "Your name"}), {target: {value: "Oleksii"}});
     fireEvent.change(screen.getByRole("textbox", {name: "Message"}), {target: {value: "Guest reply"}});
     fireEvent.click(screen.getByRole("button", {name: "Post"}));
-    expect(await screen.findByText("Reply to Visitor")).toBeInTheDocument();
-    const guestPost = within(screen.getByText("Reply to Visitor").closest("article")!);
+    const guestPost = within((await screen.findByText("Guest reply", {selector: "article p"})).closest("article")!);
+    expect(screen.queryByText("Reply to Visitor", {exact: true})).not.toBeInTheDocument();
     expect(guestPost.getByText("Guest reply")).toBeInTheDocument();
     expect(guestPost.queryByRole("img", {name: "Verified owner"})).not.toBeInTheDocument();
     expect(screen.queryByText("Site owner", {exact: true})).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", {name: "Hide replies"}));
+    expect(screen.queryByText("Guest reply")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", {name: "View replies (1)"}));
+    expect(screen.getByText("Guest reply")).toBeInTheDocument();
 
     publicPage.unmount();
     window.history.replaceState({}, "", "/?owner=1#public-chat");

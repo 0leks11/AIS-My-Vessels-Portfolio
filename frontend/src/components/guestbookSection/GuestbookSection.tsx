@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef, useState } from "react";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useComments, verifyChatOwner } from "../../hooks/usePortfolioData";
 import { GuestComment } from "../../types/vesselTypes";
 
@@ -31,12 +31,51 @@ function ChatName({ name, owner = false }: { name: string; owner?: boolean }) {
   );
 }
 
+function groupThreads(comments: GuestComment[]) {
+  const byId = new Map(comments.map((message) => [message.id, message]));
+  const rootById = new Map<number, number>();
+  const roots: GuestComment[] = [];
+  const replies = new Map<number, GuestComment[]>();
+  // History is sorted by ID; a parent, if loaded, always precedes its reply.
+  for (const message of comments) {
+    const parent = message.reply_to ? byId.get(message.reply_to) : undefined;
+    const root = parent && parent.id < message.id ? (rootById.get(parent.id) ?? parent.id) : message.id;
+    rootById.set(message.id, root);
+    if (root === message.id) roots.push(message);
+    else {
+      const list = replies.get(root) ?? [];
+      list.push(message);
+      replies.set(root, list);
+    }
+  }
+  return { roots, replies, rootById };
+}
+
+function ChatMessage({ comment, onReply }: { comment: GuestComment; onReply: (message: GuestComment) => void }) {
+  return (
+    <article id={`chat-message-${comment.id}`} className="px-3 py-2">
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+        <ChatName name={comment.author} owner={comment.role === "owner"} />
+        <p className="min-w-0 whitespace-pre-wrap break-words text-slate-100">{comment.message}</p>
+      </div>
+      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-400">
+        <time dateTime={comment.created_at}>{comment.created_at.slice(0, 16).replace("T", " ")} UTC</time>
+        {comment.role !== "owner" && comment.country && comment.country !== "XX" && <span className="text-sky-300">{comment.country}</span>}
+        <button type="button" onClick={() => onReply(comment)} className="text-sky-300 hover:underline" aria-label={`Reply to ${comment.author}`}>Reply</button>
+      </div>
+    </article>
+  );
+}
+
 const GuestbookSection: React.FC = () => {
   const { comments, loading, loadingOlder, error, submitComment, hasMore, reload, loadOlder } = useComments();
   const [author, setAuthor] = useState("");
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState("");
   const [reply, setReply] = useState<GuestComment | null>(null);
+  const [openThreads, setOpenThreads] = useState<Set<number>>(() => new Set());
+  const { roots, replies, rootById } = useMemo(() => groupThreads(comments), [comments]);
+  const postedReplyId = useRef<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState("");
   const [ownerToken, setOwnerToken] = useState("");
@@ -58,13 +97,24 @@ const GuestbookSection: React.FC = () => {
   useLayoutEffect(() => {
     const box = messages.current;
     if (!box) return;
+    if (postedReplyId.current !== null) {
+      const target = document.getElementById(`chat-message-${postedReplyId.current}`);
+      if (target && box.contains(target)) {
+        postedReplyId.current = null;
+        const rect = box.getBoundingClientRect();
+        const messageRect = target.getBoundingClientRect();
+        if (messageRect.top < rect.top) box.scrollTop += messageRect.top - rect.top;
+        else if (messageRect.bottom > rect.bottom) box.scrollTop += messageRect.bottom - rect.bottom;
+        return;
+      }
+    }
     if (previousHeight.current) {
       box.scrollTop = previousHeight.current.top + box.scrollHeight - previousHeight.current.height;
       previousHeight.current = null;
     } else if (atBottom.current) {
       box.scrollTop = box.scrollHeight;
     }
-  }, [comments]);
+  }, [comments, openThreads]);
 
   async function signIn(e: React.FormEvent) {
     e.preventDefault();
@@ -92,7 +142,11 @@ const GuestbookSection: React.FC = () => {
       const posted = await submitComment({ author: author.trim() || "Guest", message: message.trim(), website, replyTo: reply?.id ?? null }, ownerToken);
       setMessage("");
       setReply(null);
-      if (posted && messages.current) {
+      if (posted && reply) {
+        const root = rootById.get(reply.id) ?? reply.id;
+        postedReplyId.current = posted.id;
+        setOpenThreads((current) => new Set(current).add(root));
+      } else if (posted && messages.current) {
         atBottom.current = true;
         messages.current.scrollTop = messages.current.scrollHeight;
       }
@@ -102,6 +156,20 @@ const GuestbookSection: React.FC = () => {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  function chooseReply(comment: GuestComment) {
+    setReply(comment);
+    composer.current?.focus();
+  }
+
+  function toggleThread(id: number) {
+    setOpenThreads((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   }
 
   async function older() {
@@ -136,27 +204,30 @@ const GuestbookSection: React.FC = () => {
           {loading && !comments.length && <p className="text-sm text-zinc-400">Loading chat…</p>}
           {!loading && !error && !comments.length && <p className="text-sm text-zinc-400">No messages yet. Say hello!</p>}
           {error && <div className="flex gap-3 text-sm"><span className="text-rose-300">{error}</span><button type="button" onClick={reload} className="text-sky-300 underline">Retry</button></div>}
-          {comments.map((c) => {
-            const owner = c.role === "owner";
+          {roots.map((comment) => {
+            const thread = replies.get(comment.id) ?? [];
+            const expanded = openThreads.has(comment.id);
             return (
-              <article key={c.id} id={`chat-message-${c.id}`} className="px-3 py-2">
-                <div className="mb-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-zinc-400">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <ChatName name={c.author} owner={owner} />
-                    {!owner && c.country && c.country !== "XX" && <span className="text-sky-300">{c.country}</span>}
+              <div key={comment.id}>
+                <ChatMessage comment={comment} onReply={chooseReply} />
+                {thread.length > 0 && (
+                  <div className="ml-5 px-3 pb-2 sm:ml-8">
+                    <button type="button" aria-expanded={expanded} aria-controls={`chat-replies-${comment.id}`}
+                      onClick={() => toggleThread(comment.id)} className="text-xs font-semibold text-zinc-300 hover:text-sky-300">
+                      {expanded ? "Hide replies" : `View replies (${thread.length})`}
+                    </button>
+                    <div id={`chat-replies-${comment.id}`} hidden={!expanded}>
+                      {expanded && thread.map((response) => <ChatMessage key={response.id} comment={response} onReply={chooseReply} />)}
+                    </div>
                   </div>
-                  <time dateTime={c.created_at}>{c.created_at.slice(0, 16).replace("T", " ")} UTC</time>
-                </div>
-                {c.reply_to && <p className="text-xs text-sky-300">Reply to {c.reply_author || "an earlier message"}</p>}
-                <p className="mt-1 text-sm text-slate-100 whitespace-pre-wrap break-words">{c.message}</p>
-                <button type="button" onClick={() => { setReply(c); composer.current?.focus(); }} className="mt-2 text-xs text-sky-300 hover:underline" aria-label={`Reply to ${c.author}`}>Reply</button>
-              </article>
+                )}
+              </div>
             );
           })}
         </div>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-2">
-          {reply && <div className="flex items-center gap-3 text-sm text-sky-300"><span>Replying to {reply.author}</span><button type="button" onClick={() => setReply(null)} className="underline">Cancel reply</button></div>}
+          {reply && <div className="flex items-center gap-3 text-sm text-sky-300"><span>@{reply.author}</span><button type="button" onClick={() => setReply(null)} className="underline">Cancel reply</button></div>}
           {!ownerToken && <input aria-label="Your name" value={author} onChange={(e) => setAuthor(e.target.value)} maxLength={40} placeholder="Your name (optional)" className={field} />}
           <input type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} className="hidden" aria-hidden="true" />
           <div className="flex flex-wrap items-start gap-2">
