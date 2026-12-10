@@ -8,6 +8,8 @@ import AnimatedLine from "./AnimatedLine";
 type CompanyLink = { name: string; href: string };
 type CompanyRow = readonly [CompanyLink, CompanyLink];
 
+const zeabornFleetHref = "https://alphanavigation.com/vessel-list?field_vessel_type_tid=All&order=field_company&page=4&sort=desc";
+
 interface ExperienceBlock {
   topicId: string;
   from: string;
@@ -70,10 +72,10 @@ const EXPERIENCES: ExperienceBlock[] = [
       ],
       [
         { name: "Blue Wave", href: "https://bluewaveshipping.com/index.php/en/fleet" },
-        { name: "Zeaborn", href: "https://www.linkedin.com/company/zeabornshipmanagement/" },
+        { name: "Zeaborn", href: zeabornFleetHref },
       ],
     ],
-    href: "#vessels-globe",
+    href: zeabornFleetHref,
     summary:
       "Completed periodic contracts on general cargo ships, bulk carriers up to 82,000 DWT, and container ships. Served as Engine Cadet aboard MILADY in Jun–Dec 2014 and HECTOR in 2017–2018; as Third Engineer aboard ANTARES on two contracts in 2015–2016; as Fourth Engineer aboard PATROKLOS and ORPHEUS; and as Third Engineer aboard APOLLON, IOLAOS, MAERSK VIGO, SAFEEN PRIZE, SAFMARINE BENGUELA, and GSL VIOLETTA (Feb–Jun 2024). Maintained 750–2,500 kW diesel generators, hydraulic winches, boilers, purifiers, 30–35 bar air compressors, Danaos/AMOS PMS, and ECM/ECU fault checks.",
     skills: [
@@ -109,7 +111,7 @@ const ResumeSection: React.FC = () => {
             </div>
 
             <div className={`flex w-full flex-col font-bold text-white ${hasCompanyLinks
-              ? "[container-type:inline-size] gap-2 md:flex-row md:items-center md:justify-between md:gap-4"
+              ? "pointer-events-none relative z-[2] [container-type:inline-size] gap-2 md:flex-row md:items-center md:justify-between md:gap-4"
               : "gap-1 sm:flex-row sm:items-center sm:justify-between"}`}>
               {typeof exp.org === "string" ? (
                 <>
@@ -118,14 +120,14 @@ const ResumeSection: React.FC = () => {
                 </>
               ) : (
                 <>
-                  <a href={exp.href} className="flex min-w-0 items-center gap-1 text-[clamp(14px,4.2cqw,24px)] font-bold leading-tight text-white hover:underline focus-visible:underline md:whitespace-nowrap md:text-[clamp(16px,3.1cqw,30px)]">{title}</a>
+                  <span className="marine-fleet-title flex min-w-0 items-center gap-1 text-[clamp(14px,4.2cqw,24px)] font-bold leading-tight text-white group-hover:underline md:whitespace-nowrap md:text-[clamp(16px,3.1cqw,30px)]">{title}</span>
                   <span className="font-semibold text-[clamp(16px,2.25cqw,20px)] text-gray-300 md:ml-auto md:max-w-[34%] md:shrink-0 md:text-right">
                     {exp.org.map(([first, second]) => (
                       <span key={first.name} className="block whitespace-nowrap">
                         {[first, second].map((company, index) => (
                           <React.Fragment key={company.name}>
                             {index > 0 && ", "}
-                            <a href={company.href} target="_blank" rel="noopener noreferrer" className="rounded-sm text-inherit underline decoration-gray-500 underline-offset-4 hover:text-sky-300 focus-visible:outline focus-visible:outline-sky-400">
+                            <a href={company.href} target="_blank" rel="noopener noreferrer" className="pointer-events-auto rounded-sm text-inherit no-underline hover:text-sky-300 focus-visible:outline focus-visible:outline-sky-400">
                               {company.name}
                             </a>
                           </React.Fragment>
@@ -154,7 +156,12 @@ const ResumeSection: React.FC = () => {
 
         return (
           <div key={exp.topicId} id={exp.topicId} className="ask-surface ask-surface--experience group mb-10 md:px-4">
-            <div className="min-w-0 flex-1">
+            {hasCompanyLinks && (
+              <a href={exp.href} target="_blank" rel="noopener noreferrer"
+                aria-label={`${exp.role}: view Zeaborn vessels`}
+                className="peer absolute inset-0 z-[1] outline-none" />
+            )}
+            <div className="min-w-0 flex-1 peer-focus-visible:[&_.marine-fleet-title]:text-sky-300">
               {hasCompanyLinks ? content : <ActiveButton href={exp.href} button={content} />}
             </div>
             <AskAboutButton topicId={exp.topicId} appearance="experience" />
