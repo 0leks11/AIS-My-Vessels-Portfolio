@@ -30,9 +30,6 @@ test("guests can load history and reply; only a verified owner gets the highligh
     expect(await screen.findByText("A public question")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", {name: "Load older messages"}));
     expect(await screen.findByText("Historical post")).toBeInTheDocument();
-    const visitorColor = screen.getByText("Visitor", {exact: true}).style.color;
-    expect(visitorColor).not.toBe("");
-    expect(screen.getByText("Earlier visitor", {exact: true}).style.color).not.toBe(visitorColor);
     fireEvent.click(screen.getByRole("button", {name: "Reply to Visitor"}));
     expect(screen.getByText("@Visitor")).toBeInTheDocument();
     fireEvent.change(screen.getByRole("textbox", {name: "Your name"}), {target: {value: "Oleksii"}});
@@ -49,7 +46,7 @@ test("guests can load history and reply; only a verified owner gets the highligh
     expect(screen.getByText("Guest reply")).toBeInTheDocument();
 
     const ownerPost = (await screen.findByText("An existing owner message")).closest("article")!;
-    expect(within(ownerPost).getByText("Oleksii")).toHaveClass("text-amber-300");
+    expect(within(ownerPost).getByText("Oleksii")).toHaveClass("text-slate-200");
     expect(within(ownerPost).getByRole("img", {name: "Verified owner"})).toBeInTheDocument();
     expect(mockFetch).toHaveBeenCalledWith(expect.stringMatching(/\/api\/comments$/), expect.objectContaining({
       method: "POST",

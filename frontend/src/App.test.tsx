@@ -67,7 +67,7 @@ test("renders portfolio owner heading and key sections", async () => {
   expect(screen.getAllByText(/ANTARES/i).length).toBeGreaterThanOrEqual(1);
   expect(screen.queryByText(/^EMMA$/)).not.toBeInTheDocument();
   expect(screen.getByText(/Interactive 3D Fleet Globe/i)).toBeInTheDocument();
-  expect(screen.getByText(/Public Chat/i)).toBeInTheDocument();
+  expect(screen.getByText(/Public Guestbook/i)).toBeInTheDocument();
   await waitFor(() => expect((global as any).fetch).toHaveBeenCalled());
 });
 
