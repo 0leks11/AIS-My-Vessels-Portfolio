@@ -79,7 +79,7 @@ const VesselCard: React.FC<VesselCardProps> = ({
           <div className="flex items-center min-w-0">
             <Flag
               code={vessel.flagCode}
-              className="w-9 h-6 mr-2.5 rounded-sm object-cover shrink-0"
+              className="w-[2.3625rem] h-[1.575rem] mr-2.5 rounded-none object-cover shrink-0"
             />
             <div className="min-w-0">
               <h3 className="font-semibold text-base text-white truncate">
