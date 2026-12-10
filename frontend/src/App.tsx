@@ -6,11 +6,12 @@ import ResumeSection from "./components/resumeSection/ResumeSection";
 import RepositorySection from "./components/repositorySection/RepositorySection";
 import GallerySection from "./components/gallerySection/GallerySection";
 import GuestbookSection from "./components/guestbookSection/GuestbookSection";
+import ChatOwnerGateway, { ChatOwnerSession } from "./components/guestbookSection/ChatOwnerGateway";
 import Footer from "./components/footer/Footer";
 import WavingGrid from "./components/aboutSection/WavingGrid";
 import { useVisitTracker } from "./hooks/usePortfolioData";
 
-const App: React.FC = () => {
+const Portfolio: React.FC<ChatOwnerSession> = ({ ownerToken, onSignOut }) => {
   const footerRef = useRef<HTMLDivElement | null>(null);
   const visitSummary = useVisitTracker();
 
@@ -50,7 +51,7 @@ const App: React.FC = () => {
           <ResumeSection />
           <GallerySection />
           <RepositorySection />
-          <GuestbookSection />
+          <GuestbookSection ownerToken={ownerToken} onSignOut={onSignOut} />
         </div>
         <div className="h-[20px] sm:h-[10px] lg:h-[30px] transition-all duration-500" />
         <Footer
@@ -62,5 +63,7 @@ const App: React.FC = () => {
     </div>
   );
 };
+
+const App: React.FC = () => <ChatOwnerGateway>{(session) => <Portfolio {...session} />}</ChatOwnerGateway>;
 
 export default App;

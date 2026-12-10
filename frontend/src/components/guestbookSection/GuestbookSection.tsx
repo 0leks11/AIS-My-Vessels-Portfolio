@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useComments, verifyChatOwner } from "../../hooks/usePortfolioData";
+import { useComments } from "../../hooks/usePortfolioData";
 import { GuestComment } from "../../types/vesselTypes";
 
 const field = "min-w-0 rounded border border-zinc-700 bg-neutral-900 px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none";
@@ -67,7 +67,7 @@ function ChatMessage({ comment, onReply }: { comment: GuestComment; onReply: (me
   );
 }
 
-const GuestbookSection: React.FC = () => {
+const GuestbookSection: React.FC<{ ownerToken?: string; onSignOut?: () => void }> = ({ ownerToken = "", onSignOut }) => {
   const { comments, loading, loadingOlder, error, submitComment, hasMore, reload, loadOlder } = useComments();
   const [author, setAuthor] = useState("");
   const [message, setMessage] = useState("");
@@ -78,12 +78,6 @@ const GuestbookSection: React.FC = () => {
   const postedReplyId = useRef<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState("");
-  const [ownerToken, setOwnerToken] = useState("");
-  // This URL only shows the form; the API still verifies the owner token.
-  const ownerEntry = new URLSearchParams(window.location.search).get("owner") === "1";
-  const [loginValue, setLoginValue] = useState("");
-  const [loginError, setLoginError] = useState("");
-  const [signingIn, setSigningIn] = useState(false);
   const section = useRef<HTMLElement>(null);
   const messages = useRef<HTMLDivElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
@@ -91,8 +85,8 @@ const GuestbookSection: React.FC = () => {
   const previousHeight = useRef<{ height: number; top: number } | null>(null);
 
   useLayoutEffect(() => {
-    if (ownerEntry && window.location.hash === "#public-chat") section.current?.scrollIntoView?.();
-  }, [ownerEntry]);
+    if (window.location.hash === "#public-chat") section.current?.scrollIntoView?.();
+  }, []);
 
   useLayoutEffect(() => {
     const box = messages.current;
@@ -115,23 +109,6 @@ const GuestbookSection: React.FC = () => {
       box.scrollTop = box.scrollHeight;
     }
   }, [comments, openThreads]);
-
-  async function signIn(e: React.FormEvent) {
-    e.preventDefault();
-    if (!loginValue.trim() || signingIn) return;
-    setSigningIn(true);
-    setLoginError("");
-    try {
-      await verifyChatOwner(loginValue.trim());
-      // In memory only. Never store an owner credential in browser storage.
-      setOwnerToken(loginValue.trim());
-      setLoginValue("");
-    } catch (err) {
-      setLoginError(err instanceof Error ? err.message : "Sign-in failed.");
-    } finally {
-      setSigningIn(false);
-    }
-  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -186,17 +163,11 @@ const GuestbookSection: React.FC = () => {
           {ownerToken ? (
             <div className="flex items-center gap-3 text-sm">
               <ChatName name="Oleksii" owner />
-              <button type="button" onClick={() => { setOwnerToken(""); setLoginError(""); }} className="text-zinc-300 underline">Sign out</button>
+              <button type="button" onClick={onSignOut} className="text-zinc-300 underline">Sign out</button>
             </div>
           ) : null}
         </div>
         <p className="mt-1 mb-4 text-sm text-gray-400">Leave a message or reply to someone. Everyone can read this chat.</p>
-        {ownerEntry && !ownerToken && <form onSubmit={signIn} aria-label="Owner sign-in" className="mb-4 flex flex-wrap items-center gap-2">
-          <span className="basis-full text-sm font-semibold text-amber-300">Owner sign-in</span>
-          <input aria-label="Owner access token" type="password" autoComplete="off" value={loginValue} onChange={(e) => setLoginValue(e.target.value)} placeholder="Owner access token" className={field} />
-          <button type="submit" disabled={signingIn || !loginValue.trim()} className="rounded border border-zinc-600 px-3 py-2 text-sm disabled:opacity-50">Sign in</button>
-          {loginError && <p role="alert" className="basis-full text-sm text-rose-300">{loginError}</p>}
-        </form>}
 
         <div ref={messages} tabIndex={0} aria-label="Chat history" style={{ overflowAnchor: "none" }} className="min-h-28 max-h-[28rem] overflow-y-auto rounded bg-neutral-900 p-2 focus:outline-sky-500"
           onScroll={(e) => { const box = e.currentTarget; atBottom.current = box.scrollHeight - box.scrollTop - box.clientHeight < 45; }}>

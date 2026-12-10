@@ -1,6 +1,7 @@
 import React from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import GuestbookSection from "./GuestbookSection";
+import ChatOwnerGateway from "./ChatOwnerGateway";
 
 test("guests can load history and reply; only a verified owner gets the highlighted name", async () => {
   const initialFetch = global.fetch;
@@ -49,12 +50,14 @@ test("guests can load history and reply; only a verified owner gets the highligh
 
     publicPage.unmount();
     window.history.replaceState({}, "", "/?owner=1#public-chat");
-    render(<GuestbookSection />);
+    render(<ChatOwnerGateway>{(session) => <GuestbookSection {...session} />}</ChatOwnerGateway>);
     expect(screen.getByRole("form", {name: "Owner sign-in"})).toBeInTheDocument();
+    expect(screen.queryByRole("heading", {name: "Public Chat"})).not.toBeInTheDocument();
     expect(screen.queryByRole("button", {name: "Sign out"})).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Owner access token"), {target: {value: "private-test-token"}});
     fireEvent.click(screen.getByRole("button", {name: "Sign in"}));
     expect(await screen.findByRole("button", {name: "Sign out"})).toBeInTheDocument();
+    expect(screen.queryByRole("form", {name: "Owner sign-in"})).not.toBeInTheDocument();
     expect(screen.queryByRole("textbox", {name: "Your name"})).not.toBeInTheDocument();
     fireEvent.change(screen.getByRole("textbox", {name: "Message"}), {target: {value: "Official answer"}});
     fireEvent.click(screen.getByRole("button", {name: "Post"}));
@@ -67,7 +70,8 @@ test("guests can load history and reply; only a verified owner gets the highligh
       headers: expect.objectContaining({Authorization: "Bearer private-test-token"}),
     }));
     fireEvent.click(screen.getByRole("button", {name: "Sign out"}));
-    expect(screen.getByRole("textbox", {name: "Your name"})).toBeInTheDocument();
+    expect(screen.getByRole("form", {name: "Owner sign-in"})).toBeInTheDocument();
+    expect(screen.queryByRole("heading", {name: "Public Chat"})).not.toBeInTheDocument();
   } finally {
     window.history.replaceState({}, "", "/");
     global.fetch = initialFetch;
