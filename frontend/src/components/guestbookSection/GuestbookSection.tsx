@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { askAboutEvent, decodeQuestion, encodeQuestion, getChatTopic, questionBodyLimit } from "../../data/chatTopics";
+import { decodeQuestion, encodeQuestion, getChatTopic, questionBodyLimit } from "../../data/chatTopics";
 import { useComments } from "../../hooks/usePortfolioData";
 import { GuestComment } from "../../types/vesselTypes";
 
@@ -92,17 +92,11 @@ const GuestbookSection: React.FC = () => {
       composer.current?.focus();
     }
 
-    function onAskAbout(event: Event) {
-      if (event instanceof CustomEvent && typeof event.detail === "string") openQuestion(event.detail);
-    }
-
     if (window.location.hash === "#public-chat") {
       section.current?.scrollIntoView?.();
       const id = new URLSearchParams(window.location.search).get("about");
       if (id) openQuestion(id);
     }
-    window.addEventListener(askAboutEvent, onAskAbout);
-    return () => window.removeEventListener(askAboutEvent, onAskAbout);
   }, []);
 
   useLayoutEffect(() => {

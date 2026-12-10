@@ -23,7 +23,6 @@ const topics = new Map<string, ChatTopic>([
   }),
 ]);
 
-export const askAboutEvent = "portfolio:ask-about";
 export const chatMessageLimit = 400;
 const topicPrefix = (id: string) => `[About: ${id}]\n`;
 

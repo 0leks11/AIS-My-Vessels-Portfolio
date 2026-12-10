@@ -133,6 +133,18 @@ export function useGithubSummary() {
 
 const CHAT_URL = `${API_BASE_URL}/api/comments`;
 
+type PublicCommentInput = { author: string; message: string; website: string; replyTo: number | null };
+export const publicQuestionPosted = "portfolio:question-posted";
+
+export async function postPublicComment(payload: PublicCommentInput) {
+  const res = await fetch(CHAT_URL, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data.comment as GuestComment | undefined;
+}
+
 function mergeComments(old: GuestComment[], fresh: GuestComment[]) {
   const byId = new Map(old.map((comment) => [comment.id, comment]));
   fresh.forEach((comment) => byId.set(comment.id, comment));
@@ -180,22 +192,21 @@ export function useComments() {
     void poll();
     const timer = window.setInterval(poll, 12000);
     document.addEventListener("visibilitychange", poll);
+    const refreshAfterQuestion = () => { void loadComments(undefined, controller.signal); };
+    window.addEventListener(publicQuestionPosted, refreshAfterQuestion);
     return () => {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", poll);
+      window.removeEventListener(publicQuestionPosted, refreshAfterQuestion);
       controller.abort();
     };
   }, [loadComments]);
 
   const submitComment = useCallback(
-    async (payload: { author: string; message: string; website: string; replyTo: number | null }) => {
-      const res = await fetch(CHAT_URL, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-      if (data.comment) setComments((prev) => mergeComments(prev, [data.comment]));
-      return data.comment as GuestComment | undefined;
+    async (payload: PublicCommentInput) => {
+      const comment = await postPublicComment(payload);
+      if (comment) setComments((prev) => mergeComments(prev, [comment]));
+      return comment;
     }, []
   );
 
