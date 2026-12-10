@@ -1,11 +1,11 @@
 import { FormEvent, useId, useLayoutEffect, useRef, useState } from "react";
-import { ChatBubbleLeftIcon } from "@heroicons/react/24/outline";
+import { QuestionMarkCircleIcon } from "@heroicons/react/24/outline";
 import { encodeQuestion, getChatTopic, questionBodyLimit } from "../../data/chatTopics";
 import { postPublicComment, publicQuestionPosted } from "../../hooks/usePortfolioData";
 
 const field = "w-full min-w-0 rounded border border-zinc-700 bg-neutral-900 px-2 py-1.5 text-base text-slate-100 placeholder-zinc-400 focus:border-sky-500 focus:outline-none";
 
-export default function AskAboutButton({ topicId }: { topicId: string }) {
+export default function AskAboutButton({ topicId, placement = "inline" }: { topicId: string; placement?: "inline" | "footer" }) {
   const topic = getChatTopic(topicId);
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
@@ -67,11 +67,12 @@ export default function AskAboutButton({ topicId }: { topicId: string }) {
         }
       }}>
       <button ref={button} type="button" title={label} aria-label={label} aria-expanded={open} aria-controls={id}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-zinc-700 text-sky-300 hover:bg-zinc-800 focus-visible:outline focus-visible:outline-sky-400"
+        className="inline-flex min-h-8 min-w-8 items-center justify-center gap-1 rounded px-1.5 text-xs text-zinc-400 hover:bg-zinc-800 hover:text-white focus-visible:outline focus-visible:outline-sky-400"
         disabled={submitting} onClick={() => { if (open) close(); else setOpen(true); }}>
-        <ChatBubbleLeftIcon aria-hidden="true" className="h-4 w-4" />
+        <QuestionMarkCircleIcon aria-hidden="true" className="h-3.5 w-3.5" />
+        {placement === "footer" && <span>Ask</span>}
       </button>
-      {open && <div id={id} className="absolute right-0 top-full z-30 mt-1 w-64 max-w-[calc(100vw-2rem)] rounded-lg border border-zinc-700 bg-neutral-950 p-3 text-sm text-slate-100 shadow-xl">
+      {open && <div id={id} className={`absolute right-0 z-30 w-56 max-w-[calc(100vw-2rem)] rounded-md border border-zinc-700 bg-neutral-950 p-2.5 text-xs text-slate-100 shadow-xl ${placement === "footer" ? "bottom-full mb-1" : "top-full mt-1"}`}>
         {sent ? <div className="space-y-2">
           <p ref={confirmation} tabIndex={-1} role="status">Question posted.</p>
           <div className="flex justify-between gap-2">
@@ -80,17 +81,19 @@ export default function AskAboutButton({ topicId }: { topicId: string }) {
           </div>
         </div> : <form aria-label={label} onSubmit={submit} className="space-y-2">
           <p className="break-words font-medium">About: {topic.label}</p>
-          <input aria-label="Your name" value={author} maxLength={40} placeholder="Your name (optional)" className={field}
-            onChange={(event) => setAuthor(event.target.value)} />
           <input name="website" value={website} tabIndex={-1} autoComplete="off" hidden aria-hidden="true" onChange={(event) => setWebsite(event.target.value)} />
           <textarea ref={input} aria-label="Your question" value={message} rows={2} maxLength={questionBodyLimit(topicId)} placeholder="Ask Oleksii…" className={`${field} resize-y`}
             onChange={(event) => setMessage(event.target.value)} />
-          <p className="text-xs text-zinc-400">Your question appears in the public guestbook.</p>
+          <details className="text-zinc-400">
+            <summary className="cursor-pointer">Add a name (optional)</summary>
+            <input aria-label="Your name" value={author} maxLength={40} placeholder="Your name (optional)" className={field}
+              onChange={(event) => setAuthor(event.target.value)} />
+          </details>
           {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
           <div className="flex items-center justify-between gap-2">
             <button type="button" disabled={submitting} onClick={close} className="text-zinc-300 underline">Cancel</button>
-            <button type="submit" disabled={submitting || message.trim().length < 2} className="rounded bg-sky-600 px-3 py-1.5 font-medium text-white disabled:opacity-50">
-              {submitting ? "Posting…" : "Post question"}
+            <button type="submit" disabled={submitting || message.trim().length < 2} className="rounded bg-zinc-800 px-2 py-1.5 font-medium text-white hover:bg-zinc-700 disabled:opacity-50">
+              {submitting ? "Posting…" : "Post publicly"}
             </button>
           </div>
         </form>}

@@ -89,26 +89,23 @@ const VesselCard: React.FC<VesselCardProps> = ({
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1">
-            <span
-              className={`text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded shrink-0 ${
-                isRetired
-                  ? "bg-rose-950 text-rose-300 border border-rose-700/80"
-                  : pos
-                  ? "bg-emerald-950 text-emerald-300 border border-emerald-700/70"
-                  : "bg-zinc-800 text-zinc-300 border border-zinc-700"
-              }`}
-            >
-              {isRetired
-                ? vessel.lifecycleStatus === "scrapped"
-                  ? "Scrapped"
-                  : "Decommissioned"
+          <span
+            className={`text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded shrink-0 ${
+              isRetired
+                ? "bg-rose-950 text-rose-300 border border-rose-700/80"
                 : pos
-                ? "Live AIS"
-                : "No Fix"}
-            </span>
-            <AskAboutButton topicId={`vessel-${vessel.imoNumber}`} />
-          </div>
+                ? "bg-emerald-950 text-emerald-300 border border-emerald-700/70"
+                : "bg-zinc-800 text-zinc-300 border border-zinc-700"
+            }`}
+          >
+            {isRetired
+              ? vessel.lifecycleStatus === "scrapped"
+                ? "Scrapped"
+                : "Decommissioned"
+              : pos
+              ? "Live AIS"
+              : "No Fix"}
+          </span>
         </div>
 
         <div className="relative h-44 overflow-hidden bg-black">
@@ -211,16 +208,19 @@ const VesselCard: React.FC<VesselCardProps> = ({
           <span className="text-emerald-400">
             Updated: <TimeAgo utcTime={pos?.utcTime} />
           </span>
-          <a
-            href={vessel.marinetrafficUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
-            className="inline-flex items-center gap-1 text-sky-400 hover:text-sky-300 underline"
-          >
-            MarineTraffic
-            <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5" />
-          </a>
+          <div className="flex min-w-0 items-center gap-2">
+            <AskAboutButton topicId={`vessel-${vessel.imoNumber}`} placement="footer" />
+            <a
+              href={vessel.marinetrafficUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex items-center gap-1 text-sky-400 hover:text-sky-300 underline"
+            >
+              MarineTraffic
+              <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5" />
+            </a>
+          </div>
         </div>
       </div>
 

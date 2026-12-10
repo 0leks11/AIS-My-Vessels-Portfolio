@@ -65,7 +65,7 @@ test("guests can load history and reply; only a verified owner gets the highligh
     expect(localForm.getByText("About: HECTOR")).toBeInTheDocument();
     expect(screen.getByRole("textbox", {name: "Message"})).not.toHaveAccessibleDescription();
     fireEvent.change(questionField, {target: {value: "How was life on board?"}});
-    fireEvent.click(localForm.getByRole("button", {name: "Post question"}));
+    fireEvent.click(localForm.getByRole("button", {name: "Post publicly"}));
     expect(await screen.findByText("Question posted.")).toBeInTheDocument();
     const question = within((await screen.findByText("How was life on board?")).closest("article")!);
     expect(question.getByRole("link", {name: "About: HECTOR"})).toHaveAttribute("href", "#vessel-9502635");
