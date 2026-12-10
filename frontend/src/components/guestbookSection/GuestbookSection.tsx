@@ -190,7 +190,7 @@ const GuestbookSection: React.FC = () => {
         <h2 id="chat-title" className="text-xl font-bold sm:text-2xl lg:text-3xl">Public Chat</h2>
         <p className="mt-1 mb-4 text-sm text-gray-400">Leave a message or reply to someone. Everyone can read this chat.</p>
 
-        <div className="mx-auto w-full max-w-xl">
+        <div className="mx-auto w-full max-w-[43.2rem]">
           <div ref={messages} tabIndex={0} aria-label="Chat history" style={{ overflowAnchor: "none" }} className="min-h-28 max-h-[min(29svh,18rem)] overflow-y-auto rounded bg-neutral-900 p-1 sm:max-h-[min(32svh,22rem)] sm:p-2 lg:max-h-[min(36svh,28rem)] focus:outline-sky-500"
             onScroll={(e) => { const box = e.currentTarget; atBottom.current = box.scrollHeight - box.scrollTop - box.clientHeight < 45; }}>
             {hasMore && <button type="button" onClick={older} disabled={loadingOlder} className="w-full text-center py-2 text-sm text-sky-300">{loadingOlder ? "Loading…" : "Load older messages"}</button>}
