@@ -134,9 +134,8 @@ export function useGithubSummary() {
 const CHAT_URL = `${API_BASE_URL}/api/comments`;
 
 type PublicCommentInput = { author: string; message: string; website: string; replyTo: number | null };
-export const publicQuestionPosted = "portfolio:question-posted";
 
-export async function postPublicComment(payload: PublicCommentInput) {
+async function postPublicComment(payload: PublicCommentInput) {
   const res = await fetch(CHAT_URL, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
   });
@@ -192,12 +191,9 @@ export function useComments() {
     void poll();
     const timer = window.setInterval(poll, 12000);
     document.addEventListener("visibilitychange", poll);
-    const refreshAfterQuestion = () => { void loadComments(undefined, controller.signal); };
-    window.addEventListener(publicQuestionPosted, refreshAfterQuestion);
     return () => {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", poll);
-      window.removeEventListener(publicQuestionPosted, refreshAfterQuestion);
       controller.abort();
     };
   }, [loadComments]);

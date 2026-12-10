@@ -85,7 +85,7 @@ const FeaturedProjectsSection: React.FC = () => {
           <article
             key={item.index}
             id={`project-${item.index}`}
-            className="flex flex-col justify-between rounded-lg border border-zinc-700 bg-neutral-950/90 p-5 hover:border-zinc-400 transition-colors"
+            className="ask-surface flex flex-col justify-between rounded-lg border border-zinc-700 bg-neutral-950/90 p-5 hover:border-zinc-400 transition-colors"
           >
             <div>
               <div className="flex items-center justify-between gap-2 mb-2">
@@ -99,10 +99,7 @@ const FeaturedProjectsSection: React.FC = () => {
                 </span>
               </div>
 
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <h3 className="text-lg sm:text-xl font-bold text-white">{item.title}</h3>
-                <AskAboutButton topicId={`project-${item.index}`} />
-              </div>
+              <h3 className="mb-2 text-lg sm:text-xl font-bold text-white">{item.title}</h3>
 
               <p className="text-xs sm:text-sm text-gray-300 leading-relaxed mb-4">
                 {item.summary}
@@ -131,6 +128,7 @@ const FeaturedProjectsSection: React.FC = () => {
                 <ArrowUpRightIcon className="w-3.5 h-3.5" />
               </a>
             </div>
+            <AskAboutButton topicId={`project-${item.index}`} />
           </article>
         ))}
       </div>

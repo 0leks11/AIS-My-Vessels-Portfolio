@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { decodeQuestion, encodeQuestion, getChatTopic, questionBodyLimit } from "../../data/chatTopics";
+import { decodeQuestion, encodeQuestion, getChatTopic, questionBodyLimit, questionRequested } from "../../data/chatTopics";
 import { useComments } from "../../hooks/usePortfolioData";
 import { GuestComment } from "../../types/vesselTypes";
 
@@ -80,6 +80,7 @@ const GuestbookSection: React.FC = () => {
   const [submitStatus, setSubmitStatus] = useState("");
   const section = useRef<HTMLElement>(null);
   const messages = useRef<HTMLDivElement>(null);
+  const form = useRef<HTMLFormElement>(null);
   const composer = useRef<HTMLInputElement>(null);
   const atTop = useRef(true);
 
@@ -89,14 +90,21 @@ const GuestbookSection: React.FC = () => {
       setReply(null);
       setTopicId(id);
       setSubmitStatus("");
-      composer.current?.focus();
+      composer.current?.focus({ preventScroll: true });
+      form.current?.scrollIntoView?.({ block: "center" });
     }
 
+    function handleQuestionRequest(event: Event) {
+      if (event instanceof CustomEvent && typeof event.detail === "string") openQuestion(event.detail);
+    }
+
+    window.addEventListener(questionRequested, handleQuestionRequest);
     if (window.location.hash === "#public-chat") {
       section.current?.scrollIntoView?.();
       const id = new URLSearchParams(window.location.search).get("about");
       if (id) openQuestion(id);
     }
+    return () => window.removeEventListener(questionRequested, handleQuestionRequest);
   }, []);
 
   useLayoutEffect(() => {
@@ -171,7 +179,7 @@ const GuestbookSection: React.FC = () => {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="mb-6 space-y-3">
+        <form ref={form} id="guestbook-composer" onSubmit={handleSubmit} className="mb-6 space-y-3">
           {reply && <div className="flex items-center gap-3 text-sm text-sky-300"><span>@{reply.author}</span><button type="button" onClick={() => setReply(null)} className="underline">Cancel reply</button></div>}
           {questionTopic && <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-sky-300">
             <a id="question-context" href={questionTopic.href} className="break-words underline">About: {questionTopic.label}</a>

@@ -58,15 +58,21 @@ test("guests can load history and reply; only a verified owner gets the highligh
       headers: {"Content-Type": "application/json"},
     }));
 
-    fireEvent.click(screen.getByRole("button", {name: "Ask about HECTOR"}));
-    const localForm = within(screen.getByRole("form", {name: "Ask about HECTOR"}));
-    const questionField = localForm.getByRole("textbox", {name: "Your question"});
-    expect(questionField).toHaveFocus();
-    expect(localForm.getByText("About: HECTOR")).toBeInTheDocument();
-    expect(screen.getByRole("textbox", {name: "Message"})).not.toHaveAccessibleDescription();
+    const questionField = screen.getByRole("textbox", {name: "Message"});
+    fireEvent.click(screen.getByRole("button", {name: "Reply to Visitor"}));
     fireEvent.change(questionField, {target: {value: "How was life on board?"}});
-    fireEvent.click(localForm.getByRole("button", {name: "Post publicly"}));
-    expect(await screen.findByText("Question posted.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", {name: "Ask about HECTOR"}));
+    expect(screen.queryByRole("textbox", {name: "Your question"})).not.toBeInTheDocument();
+    expect(questionField).toHaveFocus();
+    expect(questionField).toHaveValue("How was life on board?");
+    expect(questionField).toHaveAccessibleDescription("About: HECTOR");
+    expect(screen.queryByText("@Visitor")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", {name: "Clear topic"}));
+    expect(questionField).not.toHaveAccessibleDescription();
+    expect(questionField).toHaveValue("How was life on board?");
+    fireEvent.click(screen.getByRole("button", {name: "Ask about HECTOR"}));
+    fireEvent.click(screen.getByRole("button", {name: "Post"}));
+    expect(await screen.findByText("Message posted.")).toBeInTheDocument();
     const question = within((await screen.findByText("How was life on board?")).closest("article")!);
     expect(question.getByRole("link", {name: "About: HECTOR"})).toHaveAttribute("href", "#vessel-9502635");
   } finally {

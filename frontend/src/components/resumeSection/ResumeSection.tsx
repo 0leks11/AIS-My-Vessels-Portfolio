@@ -5,12 +5,15 @@ import { ArrowRightIcon, ArrowUpRightIcon } from "@heroicons/react/24/outline";
 import AskAboutButton from "../guestbookSection/AskAboutButton";
 import AnimatedLine from "./AnimatedLine";
 
+type CompanyLink = { name: string; href: string };
+type CompanyRow = readonly [CompanyLink, CompanyLink];
+
 interface ExperienceBlock {
   topicId: string;
   from: string;
   to: string;
   role: string;
-  org: string;
+  org: string | readonly CompanyRow[];
   href: string;
   summary: string;
   skills: string[];
@@ -59,8 +62,17 @@ const EXPERIENCES: ExperienceBlock[] = [
     topicId: "experience-marine",
     from: "Jun 2014",
     to: "Jun 2024",
-    role: "Marine Engineering · Third/Fourth Engineer & Engine Cadet",
-    org: "11 Vessels · Blue Wave, Laskaridis, Zeaborn",
+    role: "Marine Engineering · Third/Fourth/Cadet",
+    org: [
+      [
+        { name: "Briese Swallow", href: "https://briese.nl/crewing/" },
+        { name: "Laskaridis", href: "https://laskaridisshipping.com/en/home" },
+      ],
+      [
+        { name: "Blue Wave", href: "https://bluewaveshipping.com/index.php/en/fleet" },
+        { name: "Zeaborn", href: "https://www.linkedin.com/company/zeabornshipmanagement/" },
+      ],
+    ],
     href: "#vessels-globe",
     summary:
       "Completed periodic contracts on general cargo ships, bulk carriers up to 82,000 DWT, and container ships. Served as Engine Cadet aboard MILADY in Jun–Dec 2014 and HECTOR in 2017–2018; as Third Engineer aboard ANTARES on two contracts in 2015–2016; as Fourth Engineer aboard PATROKLOS and ORPHEUS; and as Third Engineer aboard APOLLON, IOLAOS, MAERSK VIGO, SAFEEN PRIZE, SAFMARINE BENGUELA, and GSL VIOLETTA (Feb–Jun 2024). Maintained 750–2,500 kW diesel generators, hydraulic winches, boilers, purifiers, 30–35 bar air compressors, Danaos/AMOS PMS, and ECM/ECU fault checks.",
@@ -80,58 +92,79 @@ const ResumeSection: React.FC = () => {
         Experience &amp; Engineering
       </h2>
 
-      {EXPERIENCES.map((exp) => (
-        <div key={exp.topicId} id={exp.topicId} className="group mb-10 flex items-start gap-2 md:px-4">
-          <div className="min-w-0 flex-1">
-            <ActiveButton
-              href={exp.href}
-              button={
-                <div className="bg-black w-full">
-                  <div className="w-full flex justify-between items-center mb-2 gap-2 text-gray-300">
-                    <span className="text-lg md:text-xl whitespace-nowrap">
-                      {exp.from}
-                    </span>
-                    <AnimatedLine className="h-px justify-self-stretch w-full bg-black ml-2 mr-2" />
-                    <span className="text-lg md:text-xl whitespace-nowrap">
-                      {exp.to}
-                    </span>
-                  </div>
+      {EXPERIENCES.map((exp) => {
+        const hasCompanyLinks = typeof exp.org !== "string";
+        const title = (
+          <>
+            {exp.role}
+            <ArrowUpRightIcon aria-hidden="true" className={`shrink-0 stroke-[1] text-white duration-500 group-hover:translate-x-1 group-hover:-translate-y-1 ${hasCompanyLinks ? "h-4 w-4 md:h-5 md:w-5" : "h-5 w-5"}`} />
+          </>
+        );
+        const content = (
+          <div className="w-full bg-black">
+            <div className="mb-2 flex w-full items-center justify-between gap-2 text-gray-300">
+              <span className="whitespace-nowrap text-lg md:text-xl">{exp.from}</span>
+              <AnimatedLine className="ml-2 mr-2 h-px w-full justify-self-stretch bg-black" />
+              <span className="whitespace-nowrap text-lg md:text-xl">{exp.to}</span>
+            </div>
 
-                  <div className="flex flex-col sm:flex-row w-full sm:justify-between sm:items-center gap-1 text-white font-bold">
-                    <span className="group-hover:underline duration-500 text-white font-bold text-2xl sm:text-3xl flex items-center gap-1">
-                      {exp.role}
-                      <ArrowUpRightIcon className="text-white stroke-[1] h-5 w-5 shrink-0 duration-500 group-hover:translate-x-1 group-hover:-translate-y-1" />
-                    </span>
-                    <span className="text-gray-300 font-semibold text-lg sm:text-xl">
-                      {exp.org}
-                    </span>
-                  </div>
-
-                  <p className="w-full mt-4 text-sm md:text-base xl:text-lg font-thin leading-relaxed text-slate-20">
-                    <span className="text-slate-100">{exp.summary}</span>
-                  </p>
-
-                  <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm sm:text-base text-gray-300">
-                    {exp.skills.map((skill) => (
-                      <div key={skill} className="flex flex-col items-start">
-                        <span>{skill}</span>
-                        <AnimatedLine className="w-full h-px bg-black mt-1" />
-                      </div>
+            <div className={`flex w-full flex-col font-bold text-white ${hasCompanyLinks
+              ? "[container-type:inline-size] gap-2 md:flex-row md:items-center md:justify-between md:gap-4"
+              : "gap-1 sm:flex-row sm:items-center sm:justify-between"}`}>
+              {typeof exp.org === "string" ? (
+                <>
+                  <span className="flex min-w-0 items-center gap-1 text-2xl font-bold text-white duration-500 group-hover:underline sm:text-3xl">{title}</span>
+                  <span className="text-lg font-semibold text-gray-300 sm:text-xl">{exp.org}</span>
+                </>
+              ) : (
+                <>
+                  <a href={exp.href} className="flex min-w-0 items-center gap-1 text-[clamp(14px,4.2cqw,24px)] font-bold leading-tight text-white hover:underline focus-visible:underline md:whitespace-nowrap md:text-[clamp(16px,3.1cqw,30px)]">{title}</a>
+                  <span className="font-semibold text-[clamp(16px,2.25cqw,20px)] text-gray-300 md:ml-auto md:max-w-[34%] md:shrink-0 md:text-right">
+                    {exp.org.map(([first, second]) => (
+                      <span key={first.name} className="block whitespace-nowrap">
+                        {[first, second].map((company, index) => (
+                          <React.Fragment key={company.name}>
+                            {index > 0 && ", "}
+                            <a href={company.href} target="_blank" rel="noopener noreferrer" className="rounded-sm text-inherit underline decoration-gray-500 underline-offset-4 hover:text-sky-300 focus-visible:outline focus-visible:outline-sky-400">
+                              {company.name}
+                            </a>
+                          </React.Fragment>
+                        ))}
+                      </span>
                     ))}
-                  </div>
-                </div>
-              }
-            />
-          </div>
-          <AskAboutButton topicId={exp.topicId} />
-        </div>
-      ))}
+                  </span>
+                </>
+              )}
+            </div>
 
-      <div id="education" className="mb-8 md:mx-4 rounded-lg border border-zinc-800 bg-neutral-950 p-4 sm:p-5 text-sm text-gray-300">
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <h3 className="text-xs uppercase tracking-wider text-gray-400">Education &amp; Credentials</h3>
-          <AskAboutButton topicId="education" />
-        </div>
+            <p className="mt-4 w-full text-sm font-thin leading-relaxed text-slate-20 md:text-base xl:text-lg">
+              <span className="text-slate-100">{exp.summary}</span>
+            </p>
+
+            <div className="mt-4 grid grid-cols-2 gap-3 text-sm text-gray-300 sm:grid-cols-4 sm:text-base">
+              {exp.skills.map((skill) => (
+                <div key={skill} className="flex flex-col items-start">
+                  <span>{skill}</span>
+                  <AnimatedLine className="mt-1 h-px w-full bg-black" />
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+
+        return (
+          <div key={exp.topicId} id={exp.topicId} className="ask-surface ask-surface--experience group mb-10 md:px-4">
+            <div className="min-w-0 flex-1">
+              {hasCompanyLinks ? content : <ActiveButton href={exp.href} button={content} />}
+            </div>
+            <AskAboutButton topicId={exp.topicId} appearance="experience" />
+          </div>
+        );
+      })}
+
+      <div id="education" className="ask-surface mb-8 md:mx-4 rounded-lg border border-zinc-800 bg-neutral-950 p-4 sm:p-5 text-sm text-gray-300">
+        <h3 className="mb-2 text-xs uppercase tracking-wider text-gray-400">Education &amp; Credentials</h3>
+        <AskAboutButton topicId="education" />
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-slate-100 font-semibold">
           <span>
             Kerch State Maritime Technological University — Bachelor&apos;s

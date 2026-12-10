@@ -1,0 +1,101 @@
+.ask-surface {
+  position: relative;
+  --ask-edge: #464c55;
+}
+
+.ask-float {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.ask-float__trigger {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--ask-edge);
+  border-radius: 50%;
+  color: #b7c0cb;
+  background: #191c20;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.ask-float__trigger:hover,
+.ask-float__trigger:focus-visible {
+  color: #e3e8ef;
+  border-color: #737d89;
+  background: #272d34;
+}
+
+.ask-float__trigger:focus-visible {
+  outline: 2px solid #b7c0cb;
+  outline-offset: 2px;
+}
+
+.ask-float[data-appearance="experience"] {
+  /* Keep the date row and its original rules unobstructed. */
+  top: -28px;
+}
+
+.ask-float__hint {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  width: max-content;
+  max-width: min(180px, calc(100vw - 3rem));
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: #15181c;
+  border: 1px solid #464c55;
+  color: #e2e8f0;
+  font-size: 11px;
+  line-height: 1.35;
+  text-align: start;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.ask-float[data-appearance="experience"] .ask-float__hint {
+  /* Wrap upward instead of covering the date row. */
+  top: auto;
+  bottom: 2px;
+  right: calc(100% + 5px);
+  max-width: min(280px, calc(100vw - 6rem));
+}
+
+.ask-float__trigger:hover + .ask-float__hint,
+.ask-float__trigger:focus-visible + .ask-float__hint {
+  visibility: visible;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ask-surface:hover .ask-float {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.ask-float:has(> :focus-visible) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  .ask-float {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ask-float {
+    transition: opacity 120ms ease-out;
+  }
+}
