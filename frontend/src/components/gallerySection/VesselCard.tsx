@@ -5,6 +5,7 @@ import NavigationStatus from "./NavigationalStatus";
 import TimeAgo from "./TimeAgo";
 import FormattedDate from "./FormattedDate";
 import { ChevronDownIcon, ArrowTopRightOnSquareIcon } from "@heroicons/react/24/solid";
+import AskAboutButton from "../guestbookSection/AskAboutButton";
 import { Vessel } from "../../types/vesselTypes";
 
 interface VesselCardProps {
@@ -44,6 +45,7 @@ const VesselCard: React.FC<VesselCardProps> = ({
 
   return (
     <article
+      id={`vessel-${vessel.imoNumber}`}
       ref={cardRef}
       onClick={() => onSelect(vessel)}
       onPointerLeave={(event) => {
@@ -64,7 +66,7 @@ const VesselCard: React.FC<VesselCardProps> = ({
           detailsButtonRef.current?.focus();
         }
       }}
-      className={`relative flex min-w-0 flex-col rounded-lg border transition duration-300 cursor-pointer bg-neutral-900/95 text-slate-100 ${detailsOpen ? "z-20 rounded-b-none" : ""} ${
+      className={`ask-surface relative flex min-w-0 flex-col rounded-lg border transition duration-300 cursor-pointer bg-neutral-900/95 text-slate-100 ${detailsOpen ? "z-20 rounded-b-none" : ""} ${
         isSelected
           ? "border-sky-400 ring-2 ring-sky-400/50 shadow-lg shadow-sky-900/30 -translate-y-0.5"
           : isRetired
@@ -77,7 +79,7 @@ const VesselCard: React.FC<VesselCardProps> = ({
           <div className="flex items-center min-w-0">
             <Flag
               code={vessel.flagCode}
-              className="w-9 h-6 mr-2.5 rounded-sm object-cover shrink-0"
+              className="w-[2.3625rem] h-[1.575rem] mr-2.5 rounded-none object-cover shrink-0"
             />
             <div className="min-w-0">
               <h3 className="font-semibold text-base text-white truncate">
@@ -107,6 +109,7 @@ const VesselCard: React.FC<VesselCardProps> = ({
         </div>
 
         <div className="relative h-44 overflow-hidden bg-black">
+          <AskAboutButton topicId={`vessel-${vessel.imoNumber}`} />
           <div
             className={`w-full h-full [&_img]:w-full [&_img]:h-full [&_img]:object-cover ${
               isRetired ? "grayscale opacity-65" : ""
@@ -206,16 +209,18 @@ const VesselCard: React.FC<VesselCardProps> = ({
           <span className="text-emerald-400">
             Updated: <TimeAgo utcTime={pos?.utcTime} />
           </span>
-          <a
-            href={vessel.marinetrafficUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
-            className="inline-flex items-center gap-1 text-sky-400 hover:text-sky-300 underline"
-          >
-            MarineTraffic
-            <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5" />
-          </a>
+          <div className="flex min-w-0 items-center gap-2">
+            <a
+              href={vessel.marinetrafficUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex items-center gap-1 text-sky-400 hover:text-sky-300 underline"
+            >
+              MarineTraffic
+              <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5" />
+            </a>
+          </div>
         </div>
       </div>
 
