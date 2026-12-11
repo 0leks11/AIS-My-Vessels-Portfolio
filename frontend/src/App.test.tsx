@@ -68,6 +68,9 @@ test("renders portfolio owner heading and key sections", async () => {
   expect(screen.queryByText(/^EMMA$/)).not.toBeInTheDocument();
   expect(screen.getByText(/Interactive 3D Fleet Globe/i)).toBeInTheDocument();
   expect(screen.getByText(/Public Guestbook/i)).toBeInTheDocument();
+  const universityLink = screen.getByRole("link", {name: "Kerch State Maritime Technological University"});
+  expect(universityLink).toHaveAttribute("href", "https://esu.com.ua/article-11827");
+  expect(universityLink).toHaveAttribute("target", "_blank");
   await waitFor(() => expect((global as any).fetch).toHaveBeenCalled());
 });
 

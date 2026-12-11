@@ -174,8 +174,14 @@ const ResumeSection: React.FC = () => {
         <AskAboutButton topicId="education" />
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-slate-100 font-semibold">
           <span>
-            Kerch State Maritime Technological University — Bachelor&apos;s
-            Degree
+            <a
+              href="https://esu.com.ua/article-11827"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-sm text-inherit no-underline hover:text-sky-300 focus-visible:outline focus-visible:outline-sky-400"
+            >
+              Kerch State Maritime Technological University
+            </a>{" — "}Bachelor&apos;s Degree
           </span>
           <span className="font-mono text-sky-400 text-xs sm:text-sm">
             2013
