@@ -18,10 +18,10 @@ test("guests can load history and reply; only a verified owner gets the highligh
       saved.push(comment);
       data = {comment};
     } else if (url.searchParams.has("before")) {
-      data = {comments: [{id: 1, author: "Earlier visitor", message: "Historical post", created_at}], next_before: null};
+      data = {comments: [{id: 1, country: "XX", author: "Earlier visitor", message: "Historical post", created_at}], next_before: null};
     } else {
       data = {comments: [
-        {id: 4, author: "Visitor", message: "A public question", created_at},
+        {id: 4, country: "us", author: "Visitor", message: "A public question", created_at},
         {id: 5, author: "Oleksii", role: "owner", message: "An existing owner message", created_at},
         ...saved,
       ], next_before: 4};
@@ -32,9 +32,11 @@ test("guests can load history and reply; only a verified owner gets the highligh
   try {
     render(<><AskAboutButton topicId="vessel-9502635" /><GuestbookSection /></>);
     expect(screen.queryByRole("form", {name: "Owner sign-in"})).not.toBeInTheDocument();
-    expect(await screen.findByText("A public question")).toBeInTheDocument();
+    const visitorPost = (await screen.findByText("A public question")).closest("article")!;
+    expect(within(visitorPost).getByText("US")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", {name: "Load older messages"}));
     expect(await screen.findByText("Historical post")).toBeInTheDocument();
+    expect(screen.queryByText("XX")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", {name: "Reply to Visitor"}));
     expect(screen.getByText("@Visitor")).toBeInTheDocument();
     fireEvent.change(screen.getByRole("textbox", {name: "Your name"}), {target: {value: "Oleksii"}});
