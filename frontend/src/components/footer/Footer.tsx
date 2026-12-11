@@ -30,7 +30,7 @@ const Footer = forwardRef<HTMLDivElement, FooterProps>(
           </div>
 
           {visitSummary && (
-            <div className="flex flex-wrap items-center gap-2 text-xs text-gray-300 pt-1">
+            <div id="visit-summary" role="region" aria-label="Visits by country" className="flex flex-wrap items-center gap-2 text-xs text-gray-300 pt-1">
               <span className="px-2 py-0.5 rounded bg-neutral-900 border border-zinc-800 font-mono">
                 {visitSummary.totalVisits} visits ·{" "}
                 {visitSummary.uniqueCountries} countries

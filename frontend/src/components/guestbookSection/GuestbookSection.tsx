@@ -41,13 +41,14 @@ function groupThreads(comments: GuestComment[]) {
 
 function ChatMessage({ comment, onReply }: { comment: GuestComment; onReply: (message: GuestComment) => void }) {
   const { topic, text } = decodeQuestion(comment.message);
+  const country = comment.country?.trim().toUpperCase();
   return (
     <article id={`chat-message-${comment.id}`} className="min-w-0 rounded border border-zinc-800 bg-neutral-900/70 p-3">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-gray-400">
         <div className="flex min-w-0 items-center gap-2">
           <ChatName name={comment.author} owner={comment.role === "owner"} />
-          {comment.role !== "owner" && comment.country && comment.country !== "XX" && (
-            <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-[10px] text-sky-300">{comment.country}</span>
+          {country && country !== "XX" && /^[A-Z]{2}$/.test(country) && (
+            <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-[10px] text-sky-300">{country}</span>
           )}
         </div>
         <div className="flex flex-wrap items-center gap-x-2">
