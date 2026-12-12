@@ -178,13 +178,13 @@ const ResumeSection: React.FC = () => {
               href="https://esu.com.ua/article-11827"
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-sm text-inherit no-underline hover:text-sky-300 focus-visible:outline focus-visible:outline-sky-400"
+              className="text-inherit no-underline hover:text-inherit hover:no-underline focus-visible:text-inherit focus-visible:no-underline focus-visible:outline-none after:absolute after:inset-0 after:z-[1] after:rounded-lg after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-sky-400"
             >
               Kerch State Maritime Technological University
             </a>{" — "}Bachelor&apos;s Degree
           </span>
           <span className="font-mono text-sky-400 text-xs sm:text-sm">
-            2013
+            2009–2014
           </span>
         </div>
         <p className="text-xs text-gray-400 mt-1.5">
