@@ -27,7 +27,7 @@ export const vesselList: Vessel[] = [
     imoNumber: "8943404",
     imageComponent: VesselAntares,
     marinetrafficUrl: "https://www.vesselfinder.com/vessels/details/8943404",
-    statusNote: "Operated by Blue Wave Shipping (BWS). Active in 2026 AIS.",
+    statusNote: "Blue Wave Shipping",
     serviceHistory: [
       {
         from: "2015-06-23",
@@ -184,8 +184,7 @@ export const vesselList: Vessel[] = [
     imageComponent: VesselmaerskVigo,
     marinetrafficUrl:
       "https://www.marinetraffic.com/en/ais/details/ships/imo:9401697",
-    statusNote:
-      "Served under Singapore flag (MMSI 565967000); reflagged to India (MMSI 419002072) in current AIS.",
+    statusNote: "ZEABORN Ship Management.",
     serviceHistory: [
       {
         from: "2022-03-26",
@@ -237,8 +236,7 @@ export const vesselList: Vessel[] = [
     imageComponent: VesselmaerskBenguella,
     marinetrafficUrl:
       "https://www.marinetraffic.com/en/ais/details/ships/imo:9355367",
-    statusNote:
-      "Served aboard as M/V SAFMARINE BENGUELA; tracked as MAERSK BENGUELA in current AIS.",
+    statusNote: "ZEABORN Ship Management",
     serviceHistory: [
       {
         from: "2023-05-11",
@@ -276,22 +274,21 @@ export const vesselList: Vessel[] = [
     ],
   },
   {
-    name: "BREB TIMBER",
+    name: "MILADY",
     type: "General Cargo Ship",
-    flag: "Portugal",
-    flagCode: "PT",
+    flag: "Gibraltar",
+    flagCode: "GI",
     mmsi: "255802490",
     dwt: 3817,
     loa: 88.6,
     beam: 12.52,
     yearBuilt: 2005,
-    registryPort: "MADEIRA",
+    registryPort: "GIBRALTAR",
     imoNumber: "9319430",
     imageComponent: VesselMilady,
     marinetrafficUrl:
       "https://www.marinetraffic.com/en/ais/details/ships/imo:9319430",
-    statusNote:
-      "Former name M/V MILADY (renamed BREB TIMBER in 2022 under IMO 9319430).",
+    statusNote: "Briese Swallow",
     serviceHistory: [
       {
         from: "2014-06-23",

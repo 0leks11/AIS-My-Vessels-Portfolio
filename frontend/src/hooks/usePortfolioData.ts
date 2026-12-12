@@ -15,17 +15,22 @@ function mergeWithStaticImages(apiVessels: any[]): Vessel[] {
   const staticByImo = new Map(staticVessels.map((v) => [v.imoNumber, v]));
   return apiVessels.map((item) => {
     const base = staticByMmsi.get(item.mmsi) || staticByImo.get(item.imo);
+    const preferServiceIdentity = base?.imoNumber === "9319430";
+    const preferServiceCompany = preferServiceIdentity ||
+      base?.imoNumber === "8943404" ||
+      base?.imoNumber === "9355367" ||
+      base?.imoNumber === "9401697";
     return {
-      name: item.name || base?.name || "Unknown",
+      name: (preferServiceIdentity ? base.name : item.name) || base?.name || "Unknown",
       type: item.type || base?.type || "Vessel",
-      flag: item.flag || base?.flag || "",
-      flagCode: item.flagCode || base?.flagCode || "",
+      flag: (preferServiceIdentity ? base.flag : item.flag) || base?.flag || "",
+      flagCode: (preferServiceIdentity ? base.flagCode : item.flagCode) || base?.flagCode || "",
       mmsi: item.mmsi,
       dwt: item.dwt ?? base?.dwt,
       loa: item.loa ?? base?.loa,
       beam: item.beam ?? base?.beam,
       yearBuilt: item.yearBuilt ?? base?.yearBuilt,
-      registryPort: item.registryPort || base?.registryPort || "",
+      registryPort: (preferServiceIdentity ? base.registryPort : item.registryPort) || base?.registryPort || "",
       imoNumber: item.imo || base?.imoNumber || "",
       imageComponent:
         VESSEL_IMAGES_BY_MMSI[item.mmsi] || base?.imageComponent,
@@ -34,7 +39,7 @@ function mergeWithStaticImages(apiVessels: any[]): Vessel[] {
       lifecycleStatus: item.lifecycleStatus || "active",
       retiredDate: item.retiredDate || null,
       lastPort: item.lastPort || null,
-      statusNote: item.statusNote || null,
+      statusNote: (preferServiceCompany ? base?.statusNote : item.statusNote) || null,
       serviceHistory:
         Array.isArray(item.serviceHistory) && item.serviceHistory.length > 0
           ? item.serviceHistory

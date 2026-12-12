@@ -4,7 +4,7 @@ import { sortVesselsByFirstService } from "./vesselChronology";
 
 test("orders the portfolio from the first voyage to the latest", () => {
   expect(sortVesselsByFirstService(vesselList).map((vessel) => vessel.name)).toEqual([
-    "BREB TIMBER",
+    "MILADY",
     "ANTARES",
     "HECTOR",
     "PATROKLOS",
