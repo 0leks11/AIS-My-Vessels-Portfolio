@@ -140,7 +140,10 @@ test("keeps Vigo's Singapore identity and dates separate from its current Indian
   fireEvent.click(details);
   fireEvent.click(screen.getByRole("button", { name: "Current vessel" }));
   expect(screen.getByText("India", { selector: "p", exact: true })).toBeVisible();
-  expect(screen.getByText("Archive photo")).toBeVisible();
+  const archiveNote = screen.getByText(/^Archive photo · Same image/);
+  expect(archiveNote).not.toBeVisible();
+  fireEvent.click(details);
+  expect(archiveNote).toBeVisible();
   expect(screen.getByRole("img", { name: "MAERSK VIGO archive" })).toBeVisible();
   expect(screen.getByRole("link", { name: "Footage · Sep 2026" })).toHaveAttribute(
     "href", "https://www.youtube.com/watch?v=TRMBc7AFMOU",
@@ -183,7 +186,7 @@ test("shows the requested Flickr photo only on the current-identity face", () =>
   expect(credit).toBeVisible();
   fireEvent.error(photo);
   expect(screen.getByRole("img", { name: "GSL VIOLETTA service photo" })).toBeVisible();
-  expect(screen.getByText("Archive photo", { exact: true })).toBeVisible();
+  expect(screen.getByText(/^Archive photo · Same image/)).toBeVisible();
 });
 
 test("compares owners even when ship name, flag and IMO have not changed", () => {

@@ -216,11 +216,6 @@ const VesselCard: React.FC<VesselCardProps> = ({
           <div className="absolute top-2 left-2 bg-black/80 text-slate-100 text-[11px] font-semibold py-1 px-2 rounded border border-zinc-700">
             {vessel.type}
           </div>
-          {currentSide && !currentSide.photo && !linkedPhoto && ArchivePhoto && (
-            <span className="absolute bottom-2 left-2 rounded border border-zinc-700 bg-black/85 px-2 py-1 text-[10px] text-slate-200">
-              Archive photo
-            </span>
-          )}
           {trackCount > 1 && (
             <div className="absolute bottom-2 right-2 bg-black/80 text-sky-300 text-[11px] font-medium py-0.5 px-2 rounded border border-sky-800/70">
               Track: {trackCount} pts
@@ -402,6 +397,9 @@ const VesselCard: React.FC<VesselCardProps> = ({
               </p>
             )}
             {!linkedPhoto && photoCredit}
+            {currentSide && !currentSide.photo && !linkedPhoto && ArchivePhoto && (
+              <p>Archive photo · Same image as during my service</p>
+            )}
             {linkedPhoto && (
               <p>
                 {linkedPhoto.publisher === "Flickr" ? "Archive photo" : "Photo"} · {linkedPhoto.date} ·{" "}
