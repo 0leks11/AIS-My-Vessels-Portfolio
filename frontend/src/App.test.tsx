@@ -76,6 +76,15 @@ test("renders portfolio owner heading and key sections", async () => {
   const education = universityLink.closest("#education");
   expect(education?.querySelector("button")).not.toBeNull();
   expect(universityLink.querySelector("button")).toBeNull();
+  expect(screen.getByRole("heading", { name: "About" })).toHaveAttribute("id", "about");
+  expect(screen.getByText("From marine engineering", { exact: true })).toBeVisible();
+  expect(screen.getByText("to interactive hardware", { exact: true })).toBeVisible();
+  expect(screen.getByText(/^I build and troubleshoot systems where software meets hardware/)).toBeVisible();
+  const project = screen.getByRole("link", { name: "mini-assistant / gpt-mini" });
+  expect(project).toHaveAttribute("href", "https://github.com/0leks11/mini-assistant");
+  expect(project).toHaveClass("after:inset-0");
+  expect(project.closest("article")?.querySelector("button")).not.toBeNull();
+  expect(screen.getByRole("link", { name: /view full resumé/i })).toHaveAttribute("href", "/resume.html");
   await waitFor(() => expect((global as any).fetch).toHaveBeenCalled());
 });
 
