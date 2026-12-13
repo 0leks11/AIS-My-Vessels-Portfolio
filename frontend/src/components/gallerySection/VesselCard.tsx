@@ -206,7 +206,9 @@ const VesselCard: React.FC<VesselCardProps> = ({
                 key={era.photo.url}
                 src={era.photo.url}
                 alt={era.photo.alt}
-                style={{ objectFit: "contain", objectPosition: "left center" }}
+                style={era.photo.fillFrame
+                  ? { objectFit: "cover", objectPosition: "center" }
+                  : { objectFit: "contain", objectPosition: "left center" }}
               />
             ) : ArchivePhoto ? <ArchivePhoto /> : (
               <p className="grid h-full place-items-center px-4 text-center text-sm text-gray-400">

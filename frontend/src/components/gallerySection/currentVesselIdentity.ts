@@ -7,6 +7,7 @@ interface DatedPhoto {
   source: string;
   author: string;
   date: string;
+  fillFrame?: true;
 }
 
 interface VesselIdentity {
@@ -112,6 +113,7 @@ export const vesselEras: Readonly<Partial<Record<string, VesselEras>>> = {
       },
       photo: {
         url: safmarineBenguela,
+        fillFrame: true,
         alt: "SAFMARINE BENGUELA under its former name in Hamburg",
         source: "https://commons.wikimedia.org/wiki/File:Safmarine_Benguela_IMO_9355367_C_Hamburg_20-12-2021_(2).jpg",
         author: "Wolfgang Fricke",

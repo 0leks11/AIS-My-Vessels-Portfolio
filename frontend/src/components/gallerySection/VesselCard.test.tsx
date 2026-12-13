@@ -159,7 +159,9 @@ test("keeps Vigo's Singapore identity and dates separate from its current Indian
 test("pairs each Benguela name with a different dated photograph", () => {
   render(<VesselCard vessel={{ ...vessel, imoNumber: "9355367" }} isSelected={false} onSelect={jest.fn()} />);
   expect(screen.getByRole("heading", { name: "SAFMARINE BENGUELA" })).toBeVisible();
-  const earlier = screen.getByRole("img", { name: /former name/ }).getAttribute("src");
+  const earlier = screen.getByRole("img", { name: /former name/ });
+  expect(earlier).toHaveStyle({ objectFit: "cover", objectPosition: "center" });
+  const earlierSrc = earlier.getAttribute("src");
   const credit = screen.getByText("Wolfgang Fricke");
   expect(credit).not.toBeVisible();
   const details = screen.getByRole("button", { name: /Vessel Details/ });
@@ -168,7 +170,9 @@ test("pairs each Benguela name with a different dated photograph", () => {
   fireEvent.click(details);
   fireEvent.click(screen.getByRole("button", { name: "Current vessel" }));
   expect(screen.getByRole("heading", { name: "MAERSK BENGUELA" })).toBeVisible();
-  expect(screen.getByRole("img", { name: /current name/ }).getAttribute("src")).not.toBe(earlier);
+  const current = screen.getByRole("img", { name: /current name/ });
+  expect(current.getAttribute("src")).not.toBe(earlierSrc);
+  expect(current).toHaveStyle({ objectFit: "contain" });
   const identity = screen.getByText(/^Current identity ·/);
   expect(identity).not.toBeVisible();
   fireEvent.click(details);
