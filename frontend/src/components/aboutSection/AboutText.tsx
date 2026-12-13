@@ -11,20 +11,17 @@ const AboutText: React.FC<AboutTextProps> = ({ className }) => {
       className={`text-base md:text-lg xl:text-xl font-thin leading-relaxed text-slate-50 ${className || ""}`}
     >
       <p className="mb-3">
-        I build and troubleshoot systems where software meets physical hardware.
-        My background combines marine engine-room maintenance, fleet CANbus/OEM
+        I build and troubleshoot systems where software meets hardware.
+        My background spans marine engine-room maintenance, fleet CANbus/OEM
         diagnostics, parts and inventory standardization, and production
-        TypeScript/React interfaces. Today I develop hands-on projects with
-        Rust, Embedded Linux, ESP32, sensors, and electromechanical prototypes.
-        For rapid prototyping, I model enclosures and mounts for my electronics
-        in Autodesk Fusion 360 and SolidCraft, then 3D-print the parts on a
-        Bambu Lab printer.
+        TypeScript/React interfaces. Today I prototype with Rust, Embedded Linux,
+        ESP32, and sensors. I design electronics enclosures and mounts in
+        Fusion 360 and SolidCraft, then 3D-print them on a Bambu Lab printer.
       </p>
       <p>
-        I am looking for an engineering role in an art studio, creative-technology
-        R&amp;D lab, or exhibition team building interactive objects, kinetic
-        mechanisms, and light installations. I bring practical experience in
-        prototyping, fault finding, maintenance, and reliable operation.
+        I’m looking for an engineering role in an art studio, creative technology
+        R&amp;D lab, or exhibition team. I want to build interactive objects,
+        kinetic mechanisms, and light installations that hold up in daily use.
       </p>
     </div>
   );
