@@ -1,12 +1,15 @@
 // src/components/gallerySection/VesselCard.tsx
 import React, { useEffect, useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import Flag from "react-world-flags";
 import NavigationStatus from "./NavigationalStatus";
 import TimeAgo from "./TimeAgo";
 import FormattedDate from "./FormattedDate";
-import { ChevronDownIcon, ArrowTopRightOnSquareIcon } from "@heroicons/react/24/solid";
+import { ChevronDownIcon, ArrowTopRightOnSquareIcon, ArrowsRightLeftIcon } from "@heroicons/react/24/solid";
 import AskAboutButton from "../guestbookSection/AskAboutButton";
+import { VesselIdentityComparison } from "./VesselIdentityComparison";
 import { Vessel } from "../../types/vesselTypes";
+import { identityCheckedOn, photoLicense, vesselEras } from "./currentVesselIdentity";
 
 interface VesselCardProps {
   vessel: Vessel;
@@ -20,6 +23,9 @@ const VesselCard: React.FC<VesselCardProps> = ({
   onSelect,
 }) => {
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [showCurrent, setShowCurrent] = useState(false);
+  const [failedLinkedPhoto, setFailedLinkedPhoto] = useState<string>();
+  const flipInProgress = useRef(false);
   const cardRef = useRef<HTMLElement>(null);
   const detailsButtonRef = useRef<HTMLButtonElement>(null);
   const detailsId = useId();
@@ -36,6 +42,60 @@ const VesselCard: React.FC<VesselCardProps> = ({
     document.addEventListener("pointerdown", closeOnOutsidePress);
     return () => document.removeEventListener("pointerdown", closeOnOutsidePress);
   }, [detailsOpen]);
+
+  const eras = vesselEras[vessel.imoNumber];
+  const current = eras?.current;
+  const currentSide = showCurrent ? current : undefined;
+  const era = currentSide ?? eras?.duringService;
+  const identity = era ?? vessel;
+  const linkedPhoto = currentSide?.linkedPhoto?.url !== failedLinkedPhoto ? currentSide?.linkedPhoto : undefined;
+  const ArchivePhoto = currentSide?.linkedPhoto?.exactOnly ? undefined : vessel.imageComponent;
+  const registryPort = era ? era.registryPort ?? "Not verified" : vessel.registryPort;
+
+  async function flipCard(event: React.MouseEvent<HTMLButtonElement>) {
+    event.stopPropagation();
+    if (flipInProgress.current) return;
+    const card = cardRef.current;
+    setDetailsOpen(false);
+    if (!card?.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShowCurrent(!showCurrent);
+      return;
+    }
+
+    flipInProgress.current = true;
+    const edge = showCurrent ? 90 : -90;
+    const turn = (angle: number) => `perspective(1000px) rotateY(${angle}deg)`;
+    const outgoing = card.animate(
+      [{ transform: turn(0) }, { transform: turn(edge) }],
+      { duration: 145, easing: "ease-in", fill: "forwards" },
+    );
+    try {
+      await outgoing.finished;
+      if (!card.isConnected) return;
+      flushSync(() => setShowCurrent(!showCurrent));
+      outgoing.cancel();
+      await card.animate(
+        [{ transform: turn(-edge) }, { transform: turn(0) }],
+        { duration: 180, easing: "ease-out" },
+      ).finished;
+    } catch {
+      // A removed card cancels its running animation.
+    } finally {
+      flipInProgress.current = false;
+    }
+  }
+
+  const photoCredit = era?.photo && (
+    <p>
+      Photo · {era.photo.date} ·{" "}
+      <a href={era.photo.source} target="_blank" rel="noopener noreferrer"
+        onClick={(e) => e.stopPropagation()} className="underline">{era.photo.author}</a>
+      {" · "}
+      <a href={photoLicense} target="_blank" rel="noopener noreferrer"
+        onClick={(e) => e.stopPropagation()} className="underline">CC BY 3.0</a>
+      {" · resized"}
+    </p>
+  );
 
   const pos = vessel.position;
   const isRetired =
@@ -75,20 +135,32 @@ const VesselCard: React.FC<VesselCardProps> = ({
       }`}
     >
       <div>
-        <div className="flex items-center justify-between gap-2 rounded-t-lg p-3 bg-neutral-950/80 border-b border-zinc-800">
-          <div className="flex items-center min-w-0">
+        <div className="flex h-[5.5rem] items-center gap-1.5 rounded-t-lg py-3 pr-2 bg-neutral-950/80 border-b border-zinc-800 sm:gap-2 sm:pr-3">
+          <div className="flex min-w-0 flex-1 items-center">
             <Flag
-              code={vessel.flagCode}
+              code={identity.flagCode}
               className="w-[2.3625rem] h-[1.575rem] mr-2.5 rounded-none object-cover shrink-0"
             />
             <div className="min-w-0">
-              <h3 className="font-semibold text-base text-white truncate">
-                {vessel.name}
+              <h3 aria-live={current ? "polite" : undefined} className={`font-semibold text-sm sm:text-base text-white ${current ? "break-words leading-[0.945] py-[0.1525em] sm:leading-[1.045] sm:py-[0.2275em]" : "truncate"}`}>
+                {identity.name}
               </h3>
-              <p className="text-xs text-gray-400 truncate">{vessel.flag}</p>
+              <p className="text-xs text-gray-400 truncate">{identity.flag}</p>
             </div>
           </div>
 
+          {current && (
+            <button
+              type="button"
+              aria-label={currentSide ? "During my service" : "Current vessel"}
+              title={currentSide ? "During my service" : "Current vessel"}
+              onClick={flipCard}
+              className="inline-flex min-h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-zinc-600 px-1.5 text-[11px] font-medium text-slate-100 hover:border-sky-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+            >
+              <ArrowsRightLeftIcon aria-hidden="true" className="h-3 w-3" />
+              {currentSide ? "Then" : "Now"}
+            </button>
+          )}
           <span
             className={`text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded shrink-0 ${
               isRetired
@@ -106,6 +178,7 @@ const VesselCard: React.FC<VesselCardProps> = ({
               ? "Live AIS"
               : "No Fix"}
           </span>
+
         </div>
 
         <div className="relative h-44 overflow-hidden bg-black">
@@ -115,7 +188,33 @@ const VesselCard: React.FC<VesselCardProps> = ({
               isRetired ? "grayscale opacity-65" : ""
             }`}
           >
-            {vessel.imageComponent && <vessel.imageComponent />}
+            {linkedPhoto ? (
+              <a href={linkedPhoto.source} target="_blank" rel="noopener noreferrer"
+                onClick={(event) => event.stopPropagation()}
+                className="block h-full w-full focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-400">
+                <img src={linkedPhoto.url} alt={linkedPhoto.alt} referrerPolicy="no-referrer"
+                  onError={() => setFailedLinkedPhoto(linkedPhoto.url)}
+                  style={{ objectFit: "cover", objectPosition: "50% 48%" }} />
+                {linkedPhoto.publisher === "ShipSpotting" && (
+                  <span className="absolute bottom-2 left-2 rounded bg-black/90 px-2 py-1 text-[10px] text-slate-100">
+                    © {linkedPhoto.author} · ShipSpotting
+                  </span>
+                )}
+              </a>
+            ) : era?.photo ? (
+              <img
+                key={era.photo.url}
+                src={era.photo.url}
+                alt={era.photo.alt}
+                style={era.photo.fillFrame
+                  ? { objectFit: "cover", objectPosition: "center" }
+                  : { objectFit: "contain", objectPosition: "left center" }}
+              />
+            ) : ArchivePhoto ? <ArchivePhoto /> : (
+              <p className="grid h-full place-items-center px-4 text-center text-sm text-gray-400">
+                Photo unavailable
+              </p>
+            )}
           </div>
           <div className="absolute top-2 left-2 bg-black/80 text-slate-100 text-[11px] font-semibold py-1 px-2 rounded border border-zinc-700">
             {vessel.type}
@@ -129,7 +228,14 @@ const VesselCard: React.FC<VesselCardProps> = ({
       </div>
 
       <div className="flex-1 p-3 text-xs space-y-1.5">
-        {isRetired ? (
+        {currentSide ? currentSide.owner && (
+          <div className="rounded border border-zinc-800 bg-neutral-950 px-2 py-1.5 text-[11px] text-gray-300">
+            <a href={currentSide.owner.source} onClick={(e) => e.stopPropagation()}
+              target="_blank" rel="noopener noreferrer" className="hover:underline">
+              {currentSide.owner.name}
+            </a>
+          </div>
+        ) : isRetired ? (
           <div className="p-2 rounded bg-rose-950/50 border border-rose-800/70 text-rose-200 space-y-1">
             <p className="font-semibold">
               No longer in service
@@ -150,6 +256,15 @@ const VesselCard: React.FC<VesselCardProps> = ({
             {vessel.statusNote}
           </p>
         ) : null}
+
+        {currentSide?.mediaLink && !linkedPhoto && (
+          <p className="text-[10px] text-gray-400">
+            <a href={currentSide.mediaLink.url} target="_blank" rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()} className="underline">
+              {currentSide.mediaLink.label}
+            </a>
+          </p>
+        )}
 
         <div className="flex justify-between">
           <span className="text-gray-400">Coordinates:</span>
@@ -251,13 +366,21 @@ const VesselCard: React.FC<VesselCardProps> = ({
         <div className="flex justify-between">
           <span className="text-gray-400">IMO / MMSI:</span>
           <span className="font-mono text-slate-100">
-            {vessel.imoNumber} / {vessel.mmsi}
+            {vessel.imoNumber} / {era?.mmsi ?? vessel.mmsi}
           </span>
         </div>
         <div className="flex justify-between gap-2">
           <span className="shrink-0 text-gray-400">Port of registry:</span>
-          <span className="min-w-0 text-right">{vessel.registryPort}</span>
+          <span className="min-w-0 text-right">{registryPort}</span>
         </div>
+        {!currentSide && era?.owner && (
+          <div className="flex justify-between gap-2">
+            <span className="shrink-0 text-gray-400">Registered owner:</span>
+            <a href={era.owner.source} target="_blank" rel="noopener noreferrer" className="text-right underline">
+              {era.owner.name}
+            </a>
+          </div>
+        )}
         <div className="flex justify-between">
           <span className="text-gray-400">Year / DWT:</span>
           <span>
@@ -265,10 +388,38 @@ const VesselCard: React.FC<VesselCardProps> = ({
             {vessel.dwt ? `${vessel.dwt.toLocaleString()} t` : "—"}
           </span>
         </div>
+        <VesselIdentityComparison imo={vessel.imoNumber} />
+        {(currentSide || photoCredit) && (
+          <div className="space-y-1 border-t border-zinc-800 pt-1.5">
+            {currentSide && (
+              <p>
+                Current identity · checked {identityCheckedOn}
+                {" · "}
+                <a href={currentSide.source} target="_blank" rel="noopener noreferrer"
+                  className="text-sky-400 underline">Source</a>
+              </p>
+            )}
+            {!linkedPhoto && photoCredit}
+            {currentSide && !currentSide.photo && !linkedPhoto && ArchivePhoto && (
+              <p>Archive photo · Same image as during my service</p>
+            )}
+            {linkedPhoto && (
+              <p>
+                {linkedPhoto.publisher === "Flickr" ? "Archive photo" : "Photo"} · {linkedPhoto.date} ·{" "}
+                <a href={linkedPhoto.source} target="_blank" rel="noopener noreferrer"
+                  className="text-sky-400 underline">{linkedPhoto.author} on {linkedPhoto.publisher}</a>
+              </p>
+            )}
+          </div>
+        )}
         <div className="pt-1.5 border-t border-zinc-800">
           <p className="text-[11px] uppercase tracking-wider text-gray-400 mb-1">
             Service History
           </p>
+          {!currentSide && era && (
+            <a href={era.source} target="_blank" rel="noopener noreferrer"
+              className="mb-1.5 inline-block text-[11px] text-sky-400 underline">Service identity source</a>
+          )}
           {vessel.serviceHistory && vessel.serviceHistory.length > 0 ? (
             <ul className="space-y-1.5">
               {vessel.serviceHistory.map((item, idx) => (

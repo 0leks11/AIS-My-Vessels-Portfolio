@@ -1,5 +1,7 @@
 This project is an interactive website featuring a real-time chatbot, built using a stack of JavaScript/TypeScript, Python, and PostgreSQL. The chatbot fetches responses from a database and generates answers with OpenAI’s API when necessary.
 
+[Photographer credits for the fleet cards](docs/vessel-photo-credits.md)
+
 Key Features
 
     1.	Frontend: Initially developed in JavaScript with CSS, the frontend has been migrated to TypeScript with TailwindCSS for styling and responsiveness.
