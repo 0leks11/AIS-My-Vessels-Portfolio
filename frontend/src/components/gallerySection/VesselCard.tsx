@@ -135,8 +135,8 @@ const VesselCard: React.FC<VesselCardProps> = ({
       }`}
     >
       <div>
-        <div className="flex h-[5.5rem] items-center justify-between gap-2 rounded-t-lg py-3 pr-3 bg-neutral-950/80 border-b border-zinc-800">
-          <div className="flex items-center min-w-0">
+        <div className="flex h-[5.5rem] items-center gap-1.5 rounded-t-lg py-3 pr-2 bg-neutral-950/80 border-b border-zinc-800 sm:gap-2 sm:pr-3">
+          <div className="flex min-w-0 flex-1 items-center">
             <Flag
               code={identity.flagCode}
               className="w-[2.3625rem] h-[1.575rem] mr-2.5 rounded-none object-cover shrink-0"
@@ -149,7 +149,18 @@ const VesselCard: React.FC<VesselCardProps> = ({
             </div>
           </div>
 
-          <div className="flex shrink-0 flex-col items-end gap-1 self-start">
+          {current && (
+            <button
+              type="button"
+              aria-label={currentSide ? "During my service" : "Current vessel"}
+              title={currentSide ? "During my service" : "Current vessel"}
+              onClick={flipCard}
+              className="inline-flex min-h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-zinc-600 px-1.5 text-[11px] font-medium text-slate-100 hover:border-sky-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+            >
+              <ArrowsRightLeftIcon aria-hidden="true" className="h-3 w-3" />
+              {currentSide ? "Then" : "Now"}
+            </button>
+          )}
           <span
             className={`text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded shrink-0 ${
               isRetired
@@ -167,17 +178,7 @@ const VesselCard: React.FC<VesselCardProps> = ({
               ? "Live AIS"
               : "No Fix"}
           </span>
-          {current && (
-            <button
-              type="button"
-              onClick={flipCard}
-              className="inline-flex min-h-[2rem] items-center gap-1.5 whitespace-nowrap rounded-md border border-zinc-600 px-2 text-[11px] font-medium text-slate-100 hover:border-sky-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 sm:min-h-7"
-            >
-              <ArrowsRightLeftIcon aria-hidden="true" className="h-3.5 w-3.5" />
-              {currentSide ? "During my service" : "Current vessel"}
-            </button>
-          )}
-          </div>
+
         </div>
 
         <div className="relative h-44 overflow-hidden bg-black">

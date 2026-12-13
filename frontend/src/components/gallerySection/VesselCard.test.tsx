@@ -92,7 +92,9 @@ test("flips a renamed ship without selecting it or changing its IMO", () => {
   render(<VesselCard vessel={milady} isSelected={false} onSelect={select} />);
   expect(screen.getByRole("heading", { name: "MILADY" })).toBeVisible();
   expect(screen.getByText("Briese Swallow")).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: "Current vessel" }));
+  const currentVessel = screen.getByRole("button", { name: "Current vessel" });
+  expect(currentVessel).toHaveTextContent("Now");
+  fireEvent.click(currentVessel);
   expect(screen.getByRole("heading", { name: "BREB TIMBER" })).toBeVisible();
   expect(screen.getByText("Portugal", { selector: "p", exact: true })).toBeVisible();
   const port = screen.getByText("MADEIRA", { exact: true });
@@ -116,7 +118,9 @@ test("flips a renamed ship without selecting it or changing its IMO", () => {
   expect(owner.parentElement).toHaveTextContent(/^BREB Schifffahrts GmbH & Co\. KG MS "Mellum"$/);
 
   expect(screen.queryByText("Briese Swallow")).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "During my service" }));
+  const duringMyService = screen.getByRole("button", { name: "During my service" });
+  expect(duringMyService).toHaveTextContent("Then");
+  fireEvent.click(duringMyService);
   expect(screen.getByRole("heading", { name: "MILADY" })).toBeVisible();
   expect(select).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("heading", { name: "MILADY" }));
