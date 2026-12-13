@@ -100,7 +100,7 @@ const ResumeSection: React.FC = () => {
         const title = (
           <>
             {exp.role}
-            <ArrowUpRightIcon aria-hidden="true" className={`shrink-0 stroke-[1] text-white duration-500 group-hover:translate-x-1 group-hover:-translate-y-1 ${hasCompanyLinks ? "h-4 w-4 md:h-5 md:w-5" : "h-5 w-5"}`} />
+            <ArrowUpRightIcon aria-hidden="true" className={`shrink-0 stroke-[1] text-white duration-500 group-hover:translate-x-1 group-hover:-translate-y-1 ${hasCompanyLinks ? "h-5 w-5 md:h-6 md:w-6" : "h-6 w-6"}`} />
           </>
         );
         const content = (
