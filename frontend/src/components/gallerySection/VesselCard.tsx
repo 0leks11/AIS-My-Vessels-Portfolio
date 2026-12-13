@@ -142,7 +142,7 @@ const VesselCard: React.FC<VesselCardProps> = ({
               className="w-[2.3625rem] h-[1.575rem] mr-2.5 rounded-none object-cover shrink-0"
             />
             <div className="min-w-0">
-              <h3 aria-live={current ? "polite" : undefined} className={`font-semibold text-sm sm:text-base text-white ${current ? "break-words leading-tight" : "truncate"}`}>
+              <h3 aria-live={current ? "polite" : undefined} className={`font-semibold text-sm sm:text-base text-white ${current ? "break-words leading-[0.945] py-[0.1525em] sm:leading-[1.045] sm:py-[0.2275em]" : "truncate"}`}>
                 {identity.name}
               </h3>
               <p className="text-xs text-gray-400 truncate">{identity.flag}</p>
