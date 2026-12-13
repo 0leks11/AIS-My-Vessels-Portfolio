@@ -1,23 +1,14 @@
-// src/components/AboutSection/ProfileAvatarL.tsx
 import React from "react";
-import profileAvatarL from "../img/myphotoL.jpeg";
+import portrait from "../img/portfolio-portrait.jpeg";
 
-interface ProfileAvatarLProps {
-  className?: string;
-}
-
-const ProfileAvatarL: React.FC<ProfileAvatarLProps> = ({ className }) => {
-  return (
-    <div
-      className={`fixed w-100 h-100 max-w-[120px] md:max-w-[130px] lg:max-w-[150px] border-2 border-zinc-600 rounded-full ${className}`}
-    >
-      <img
-        src={profileAvatarL}
-        alt="Profile Avatar"
-        className="w-full h-full rounded-full object-cover"
-      />
-    </div>
-  );
-};
+const ProfileAvatarL: React.FC = () => (
+  <img
+    src={portrait}
+    alt="Oleksii Kozyrev"
+    width={1280}
+    height={1280}
+    className="hidden aspect-square justify-self-center md:[@media(pointer:fine)]:block rounded-full border-2 border-zinc-600 object-cover md:w-48 md:justify-self-end lg:w-56 xl:w-60"
+  />
+);
 
 export default ProfileAvatarL;

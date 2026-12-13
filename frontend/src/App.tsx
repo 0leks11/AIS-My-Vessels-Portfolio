@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from "react";
-import ProfileAvatarL from "./components/aboutSection/ProfileAvatarL";
 import AboutSection from "./components/aboutSection/AboutSection";
 import FeaturedProjectsSection from "./components/featuredSection/FeaturedProjectsSection";
 import ResumeSection from "./components/resumeSection/ResumeSection";
@@ -38,9 +37,6 @@ const App: React.FC = () => {
     <div className="relative min-h-screen bg-black flex flex-col overflow-x-hidden">
       <div className="fixed inset-0 z-10">
         <WavingGrid />
-      </div>
-      <div className="hidden lg:block absolute top-20 right-16 xl:right-32 z-50">
-        <ProfileAvatarL />
       </div>
       <div className="relative min-h-screen flex flex-col items-center z-20">
         <div className="h-[20px] sm:h-[10px] lg:h-[30px] transition-all duration-500" />

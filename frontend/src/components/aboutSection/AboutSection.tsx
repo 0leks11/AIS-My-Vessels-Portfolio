@@ -1,6 +1,7 @@
 // src/components/AboutSection/AboutSection.tsx
 import React from "react";
 import AboutNameplate from "./AboutNameplate";
+import ProfileAvatarL from "./ProfileAvatarL";
 import AboutText from "./AboutText";
 import { IconCard } from "../footer/IconCard";
 import { footerList } from "../../data/footerList";
@@ -16,15 +17,18 @@ const AboutSection: React.FC<AboutSectionProps> = ({ className }) => {
     <section
       className={`bg-black text-white min-w-[320px] max-w-5xl mx-auto p-6 md:p-8 ${className || ""}`}
     >
-      <div className="flex flex-col items-start">
-        <div className="mb-4">
-          <AboutNameplate />
+      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-8">
+        <div className="min-w-0">
+          <div className="mb-4">
+            <AboutNameplate />
+          </div>
+          <div className="flex flex-wrap gap-6">
+            {footerList.map((contact, index) => (
+              <IconCard key={index} contact={contact} />
+            ))}
+          </div>
         </div>
-        <div className="flex flex-wrap gap-6">
-          {footerList.map((contact, index) => {
-            return <IconCard key={index} contact={contact} />;
-          })}
-        </div>
+        <ProfileAvatarL />
       </div>
 
       <div className="my-6 border-b border-gray-700" />
