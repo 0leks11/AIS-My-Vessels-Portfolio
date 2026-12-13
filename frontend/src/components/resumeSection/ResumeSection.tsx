@@ -143,11 +143,13 @@ const ResumeSection: React.FC = () => {
               <span className="text-slate-100">{exp.summary}</span>
             </p>
 
-            <div className="mt-4 grid grid-cols-2 gap-3 text-sm text-gray-300 sm:grid-cols-4 sm:text-base">
+            <div className={`mt-4 grid grid-cols-2 gap-3 text-sm text-gray-300 ${hasCompanyLinks
+              ? "md:grid-cols-4 lg:text-base"
+              : "sm:grid-cols-4 sm:text-base"}`}>
               {exp.skills.map((skill) => (
-                <div key={skill} className="flex flex-col items-start">
-                  <span>{skill}</span>
-                  <AnimatedLine className="mt-1 h-px w-full bg-black" />
+                <div key={skill} className="flex min-w-0 flex-col items-start">
+                  <span className="pb-1">{skill}</span>
+                  <AnimatedLine className="mt-auto h-px w-full bg-black" />
                 </div>
               ))}
             </div>
