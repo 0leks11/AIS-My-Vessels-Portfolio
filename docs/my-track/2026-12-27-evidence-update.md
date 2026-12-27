@@ -1,0 +1,27 @@
+# My Track — research evidence update, 27 December 2026
+
+This is a research and provenance update, not an update to the live map. Vessel identities refer to the already public maritime portfolio. Observed AIS, source metadata, derived observations, and hypotheses remain separate. No private records, credentials, source archives, or unrelated vessel records are republished.
+
+## GSL VIOLETTA — IMO 9214202
+
+The open [ADAPTATION AISStream dataset (Zenodo 25010773)](https://doi.org/10.5281/zenodo.25010773), CC BY 4.0, was screened for May–June 2024 using normalized receiver position records and static messages. Four files total 278,662,667 records; 281 position messages matched the target identity (149 May, 132 June), and 29 static messages corroborated identity (not position). Of the 281, 272 were already represented in the prior research snapshot; nine May 31 position observations remain candidates awaiting full track QA. These are not 281 additional confirmed positions. No raw AIS files or candidate coordinates are redistributed here.
+
+## Four-vessel Sentinel-2 AIS-associated dataset screen
+
+The open [Ahmet Çağrı Üstün dataset (Zenodo 18681867)](https://doi.org/10.5281/zenodo.18681867), CC BY 4.0, published 18 February 2026, contains a selected AIS-position matching table for Sentinel-2 imagery. The full table (455,397 observations; source dates 6 Jan 2022–28 Dec 2024) was decoded and screened by exact IMO/MMSI. No matches were found for:
+- MAERSK VIGO — IMO 9401697
+- SAFEEN PRIZE — IMO 9603594
+- SAFMARINE BENGUELA — IMO 9355367
+- GSL VIOLETTA — IMO 9214202
+
+Verified publisher MD5 384c4b277d78ccd36c31746f02c1c3ad; SHA256 fd22c9d91a015cdefaba353ebcabc4e76be81ee94d58dea33be1161ce8bc3ea0 for the input matching table. The data is a selected sample, not comprehensive AIS coverage. No match does not prove vessel absence.
+
+## SAFMARINE BENGUELA — Poti hypothesis
+
+[APM Terminals Poti's public statement](https://www.linkedin.com/posts/apmterminalspoti_this-morning-poti-port-welcomed-the-longest-activity-7158032024400769026-W0lR), [reported on 30 Jan 2024](https://bp.ge/news/infrastruqtura/apm-terminals-fotis-portshi-shemovida-yvelaze-didi-sakonteinero-gemi-mat-shoris-rats-aqamde-migvighia) and [identified by STV](https://stv.ge/news/7803), states that MSC EDITH II (216 m) was the longest container vessel received by the operator to date. The [Port of Hamburg vessel profile](https://www.hafen-hamburg.de/en/vessels/safmarine-benguela-48639/) lists IMO 9355367 at 223.3 m. If the operator's historical claim is accurate, an earlier container-terminal call by BENGUELA in 2023 would be unlikely. This does not exclude an offshore passage, roadstead call, different operator, or incomplete public statement. No confirmed Poti call or AIS point is asserted.
+
+## Taiwan historical AIS research source
+
+The Taiwan Institute of Transportation documents [historical data access and receiver custody](https://www.motc.gov.tw/201506260001/app/data/doc?detailNo=5&id=2583&module=metting&serno=201706270001&type=s#page=2) and [continued collection from the Maritime and Port Bureau](https://www.iot.gov.tw/uploads/asset/data/661955fe367376304acd4c41/B1120130.pdf#page=39). The [2022 source study](https://doi.org/10.3390/electronics13010098) confirms receipt of coastal AIS for academic research. This documents source existence, not free access to historic raw data for individuals and not the presence of HECTOR or VIOLETTA. No new target observation is asserted.
+
+The confirmed map geometry remains untouched.
