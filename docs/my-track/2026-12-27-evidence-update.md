@@ -25,3 +25,11 @@ Verified publisher MD5 384c4b277d78ccd36c31746f02c1c3ad; SHA256 fd22c9d91a015cde
 The Taiwan Institute of Transportation documents [historical data access and receiver custody](https://www.motc.gov.tw/201506260001/app/data/doc?detailNo=5&id=2583&module=metting&serno=201706270001&type=s#page=2) and [continued collection from the Maritime and Port Bureau](https://www.iot.gov.tw/uploads/asset/data/661955fe367376304acd4c41/B1120130.pdf#page=39). The [2022 source study](https://doi.org/10.3390/electronics13010098) confirms receipt of coastal AIS for academic research. This documents source existence, not free access to historic raw data for individuals and not the presence of HECTOR or VIOLETTA. No new target observation is asserted.
 
 The confirmed map geometry remains untouched.
+
+### Additional archive-access checks
+
+- METU's [2019 thesis](https://open.metu.edu.tr/handle/11511/44461) describes a DEBS dataset covering March–May 2015, before the relevant ANTARES interval. The [2019 maritime transport study](https://doi.org/10.3390/s19194197) uses commercial 2013–2016 data, reduced to port sequences; no public raw ship-specific records were identified.
+- An April 2017 [report from Rizhao](https://rizhao.dzwww.com/rzxw/201704/t20170419_15798185.html) documents the newly operational electronic vessel quarantine system. The [Shandong government portal manual](https://www.jining.gov.cn/attach/0/a89c9e21901448f584939cfc0d9b5a8e.pdf#page=107) describes release queries by ship/IMO and port, requiring authorization. No named HECTOR record was found.
+- Georgian [government decision 454 (2019)](https://www.matsne.gov.ge/ka/document/view/4657394) specifies ship-level maritime health declaration forms, including arrival port/date and past ports with departure dates. Only the public blank forms and regulatory provisions were examined, not private records. This is a potential historical archive route, not confirmation that BENGUELA called at Poti.
+
+These checks add information about coverage, custodians and limits, not new verified coordinates. Existing track and production map remain unchanged.
